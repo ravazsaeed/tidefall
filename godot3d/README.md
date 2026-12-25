@@ -36,3 +36,6 @@ The first target is a single-threaded Web export using the Compatibility rendere
 ## Development constraint
 
 The project is being developed from mobile devices with a zero-cost budget. Prefer built-in Godot features and free assets/tools. Do not add paid dependencies or large asset packs without prior approval.
+
+
+Web preview assets are published by GitHub Actions to the isolated `godot3d-web-dist` branch for the Cloudflare preview worker.
