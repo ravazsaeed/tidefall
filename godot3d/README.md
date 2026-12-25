@@ -8,7 +8,7 @@ This directory is intentionally separate from `prototype/`. Do not move, rename,
 
 - Godot project configuration and a minimal 3D test scene.
 - CharacterBody3D placeholder with camera-relative movement.
-- Third-person camera using a SpringArm3D, horizontal orbit and vertical pitch limits.
+- Third-person camera using a SpringArm3D positioned behind the player, with horizontal orbit and vertical pitch limits.
 - Floating left-side touch joystick that appears at the touch point.
 - Right-side touch drag for camera rotation.
 - Right mouse drag for desktop camera testing and keyboard movement via the default UI directional actions.
