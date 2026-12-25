@@ -1,190 +1,54 @@
-# TIDEFALL — Game Design Document
 
-**Document status:** Living design baseline  
-**Project stage:** Pre-production  
-**Working title:** TIDEFALL (not final)
 
-This document records approved product direction. Items explicitly marked “open” or “proposed” are not final decisions.
+## 17. Newly approved design decisions — 2026-12-26
 
-## 1. Vision and identity
+The following decisions extend and supersede earlier open/proposed wording where they conflict.
 
-TIDEFALL is a realistic, third-person, open-world hardcore survival game with a persistent shared world. It combines individual survival, social civilization-building, player-driven trade, and exploration across a network of islands.
+### 17.1 Three-dimensional client and presentation
+- The 3D game is a real 3D implementation in Godot, not a visual upgrade of the existing 2D browser prototype.
+- The Godot project will live in a separate directory in this repository. The 2D prototype remains preserved and untouched while the 3D version is developed and validated.
+- Visual target: realistic presentation with a third-person character and a freely rotatable 360-degree camera, including vertical and horizontal look control.
+- Initial test environment: a medium/small island test area combining coastline, forest, varied hills/rocks, and open buildable ground.
+- Initial weather is sunny; the environment architecture should allow later weather expansion. A dynamic day/night cycle is approved, with a 120-minute real-time full cycle (60 minutes daylight, 60 minutes night).
+- Touch controls: floating joystick on the left; right-side drag rotates the camera. The UI should remain uncluttered while exposing essential survival information.
+- Target platforms remain Web, Android, and iOS. The first test route is mobile browser, followed by native mobile builds when technically and financially feasible.
 
-**Target platforms:** Web, Android, iOS.  
-**Camera:** Third-person.  
-**World structure:** Hybrid — a main island plus additional islands to discover.  
-**Difficulty direction:** Hardcore survival.  
-**Visual direction:** Realistic.
+### 17.2 Development and delivery decisions
+- Engine: Godot.
+- The 3D project is isolated in its own repository folder.
+- Web test builds are intended for Cloudflare Pages; GitHub Actions is the intended automated build/release workflow.
+- Development is incremental: complete and test one system before expanding to the next.
+- Development is mobile-only and must prioritize free tiers/tools while the project budget is zero.
+- No production multiplayer or MMO-scale infrastructure is implied by the first 3D prototype.
 
-The game should support long-term play through player-created settlements, interdependence between professions, regional identity, exploration, and evolving world systems.
+### 17.3 Interaction, resources, inventory, crafting, and construction
+- World interaction uses a hybrid context system: automatically identify nearby usable objects, prioritizing distance and view direction; allow direct camera targeting for farther objects. Show only actions valid for the selected object.
+- Resource nodes expose data-driven properties including identity/type, harvestable quantity, required tool, resistance/durability, regeneration behavior, and persistence state.
+- Inventory uses both slots and weight. Similar items stack within item-specific limits. Separate logical sections are backpack, equipment, quick bar, and storage. Tools have durability; containers have different capacities. Touch-friendly drag/drop is the intended interaction.
+- Crafting is hybrid: simple items can be crafted immediately; complex recipes require time and/or stations. Recipes define inputs, tools/stations, duration, output, and unlock conditions.
+- Building is modular and free-placement within physical constraints. Pieces include foundations, floors, walls, windows, doors, roofs, stairs, and railings. Placement previews validate terrain slope, collisions, and support; construction consumes resources and can progress over time. Repair, upgrade, and demolition are supported by the design.
 
-## 2. Three equally important gameplay pillars
+### 17.4 Survival, death, world simulation, and wildlife
+- Survival is realistic and includes health, hunger, thirst, energy, stamina, sleep, body temperature, illness, and injuries, introduced progressively.
+- Death is a balanced recovery loop: the player respawns at a return point and carried items remain at the death location for recovery. The death cache/event persists when the player logs out.
+- Wildlife is intended to support territories, food chains, reproduction, migration, and population balance. Nearby animals receive detailed simulation; distant wildlife uses lower-cost regional/periodic simulation.
+- Selected world systems continue while a player is offline, subject to server-owned time, bounded progression, production caps, and offline asset protection.
 
-### 2.1 Survival
-- Thirst, hunger, health, weather exposure, shelter, and resource management.
-- Hunting, fishing, gathering, and crafting.
-- Survival decisions should have meaningful consequences without turning routine play into repetitive chores.
+### 17.5 Ownership and groups
+- Land claiming is free-placement within a clearly defined claim boundary. Personal and group-owned structures/territory are both supported.
+- Group governance uses a leader-and-members model. The leader can delegate defined permissions to members; detailed permission presets remain to be designed.
+- Offline players cannot be directly attacked; their assets cannot be completely destroyed while they are absent. Storage and possessions require server-authoritative access control.
 
-### 2.2 Civilization and social life
-- Individual homes and land, as well as shared settlements and faction territories.
-- Player groups, cooperation, competition, and social systems.
-- A deep player-driven economy built progressively around production, processing, supply chains, professions, markets, and trade.
+### 17.6 Economy, trade, professions, and maritime transport
+- Trade is fully player-driven. Players produce, price, buy, sell, barter, and fulfil contracts; there is no system-controlled central market setting ordinary player-goods prices.
+- Both currency transactions and direct barter are supported.
+- Markets are regional/local. Cross-region trade requires physical logistics and transport rather than unrestricted global instant delivery.
+- The economy is built around gathering, processing, production chains, professions, player markets, contracts, storage, and transport. Currency sources/sinks and anti-exploit controls must be designed to prevent runaway inflation and duplication.
+- Professions improve through actual use. Players may develop multiple skills; there is no hard class lock, but reaching mastery across many professions should require substantial time.
+- Maritime vessels are directly controlled with a realism-oriented model. Wind, waves, vessel condition, and handling affect travel. Small craft and large ships may have different control complexity as tuning requires.
+- Maritime risk is dynamic and depends on route, region, sea conditions, and security. Safe, ordinary, and high-risk routes are design categories; exact loss and PvP rules remain to be specified.
+- Boats and ships have capacity, speed, handling/stability, durability, repair/maintenance, and upgrade characteristics. Ports, docks, warehouses, loading/unloading, and player-operated services support the trade network.
+- Freight contracts allow a player or group to accept a delivery, load cargo, transport it, and receive payment after server-verified delivery.
 
-### 2.3 Exploration and adventure
-- Unknown islands, caves, shipwrecks, rare resources, and underwater locations.
-- Exploration should create useful discoveries and economic opportunities, not merely map completion.
-- Environmental events and hidden locations are proposed expansion systems.
-
-The three pillars must reinforce one another: explorers find resources, specialists process them, traders move them, and settlements turn them into durable communities.
-
-## 3. World and persistence
-
-**Approved direction:** Persistent shared world operating across multiple connected regional servers.
-
-The world continues to simulate selected systems while players are offline:
-- Production and trade may continue under server-defined limits.
-- Natural resources regenerate through controlled rules.
-- Wildlife and ecosystems follow persistent cycles.
-- Buildings, settlements, and territories persist.
-- Global events can progress without every player being online.
-
-Offline protection is mandatory:
-- An offline player must not be directly attacked.
-- Their assets must not be completely destroyed while they are absent.
-- Offline simulation must use caps, safe states, and server authority to limit exploits and runaway economic accumulation.
-
-Regional servers should connect to one shared world identity. Matchmaking may consider latency, language preference, friends, and activity type. Exact topology and transfer rules remain technical design work.
-
-## 4. Geography and biomes
-
-The world is an island-based environment. A proposal for varied climates includes tropical islands, rainforests, mountainous regions, cold/snowy islands, and arid/desert areas.
-
-**Status: open.** The biome list, geography, scale, and progression between regions have not yet been approved.
-
-## 5. Community, communication, and identity
-
-Approved direction:
-- Both national communities and a shared global community.
-- Cross-language text translation, displaying both original and translated messages.
-- No voice translation in the initial scope.
-- Players manually choose their country and language; both can be changed.
-- Display of country is optional. Do not automatically expose precise location or infer and disclose national identity from IP.
-- Public, national, group, and private text chat.
-- Group and/or proximity voice chat may be included.
-- Mute, block, report, message filtering, anti-spam, and anti-harassment measures.
-- National, regional, and global competition, without country-based gameplay power advantages.
-
-## 6. Player economy and professions
-
-**Approved direction:** Deep, player-driven economy, introduced incrementally.
-
-Core systems:
-- Gathering and extraction.
-- Production and processing.
-- Multi-stage supply chains.
-- Player specializations and jobs.
-- Player markets, supply and demand, and inter-group/inter-island trade.
-
-Example professions include farmer, fisher, hunter, miner, carpenter, blacksmith, cook, trader, mechanic, sailor, shipbuilder, and animal handler.
-
-Players should not be expected to master every profession. Cooperation and specialization must create genuine economic value.
-
-## 7. Land, ownership, and settlements
-
-Approved hybrid model:
-- Each player can have a personal home and land.
-- Groups can own or control shared territory, villages, and bases.
-- Permissions govern members, access, resource allocation, and development.
-- Leasing, transfer, and land trading may be added later with clear rules.
-- Extended absence must not erase a player's work.
-
-Exact plot limits, upkeep, taxation, and territorial conflict rules remain open.
-
-## 8. PvP and risk regions
-
-Approved regional model:
-
-1. **Safe Zones:** No attacks or looting; suitable for settlement, construction, and trade.
-2. **Contested Zones:** Limited conflict, resource competition, and base-related risk.
-3. **Danger Zones:** More open PvP, higher-value resources and discoveries, and greater risk.
-
-Entering high-risk areas should be a player choice. Detailed rules for raids, protection, claims, and enforcement remain to be designed.
-
-## 9. Death and loss
-
-Approved direction: Consequences depend on region and circumstances.
-- Safe Zone: light penalty.
-- Contested Zone: possible loss of some carried equipment.
-- Danger Zone: equipment may remain in the world and be recovered or looted.
-
-Exact item-loss percentages, recovery windows, and anti-griefing rules are open.
-
-## 10. Land transport and animals
-
-Approved feature direction:
-- Horses, donkeys, and mules.
-- Taming, training, feeding, care, breeding, and trading of animals.
-- Riding and cargo transport, including difficult terrain.
-- Motorcycles, off-road vehicles, and other environment-appropriate vehicles.
-- Fuel, wear, breakdowns, repairs, and maintenance.
-- Related professions and facilities: mechanics, parts specialists, animal handlers/breeders, traders, repair shops, stables, and vehicle showrooms.
-
-Realism should add meaningful choices, not unnecessary repetitive chores.
-
-## 11. Maritime transport and sea economy
-
-Approved feature direction:
-- Rowboats, sailboats, motorboats, cargo/trading ships, fishing vessels, and exploration/group vessels.
-- Construction, ownership, buying and selling, rental, repair, and maintenance.
-- Inter-island trade routes, fishing, exploration, and shipwreck discovery.
-- Professions: captain, sailor, professional fisher, shipbuilder, marine mechanic, trader/hauler, diver, and underwater explorer.
-- Crew system can assign ownership/captaincy, sailing, mechanics, and cargo roles to different players.
-
-## 12. Monetization
-
-**Proposed direction, not a fully finalized specification:** Free-to-play with optional purchases.
-
-Potential options:
-- Cosmetic items.
-- Free and paid season passes.
-- Expansion content.
-- Strictly optional rewarded advertising, if appropriate to the platform.
-- Convenience or personalization membership benefits.
-
-No pay-to-win. Purchases must not grant unfair combat power or economic dominance. Monetization should be activated after a playable core and public testing. Architecture should anticipate secure commerce, account synchronization, and regional pricing, subject to platform and legal availability.
-
-## 13. Proposed future systems
-
-These are ideas for evaluation, not approved launch commitments:
-- Storms, droughts, shipwreck events, and animal migration.
-- Hidden places and world mysteries.
-- World changes influenced by player activity.
-- Clan missions and group events.
-- Player-operated markets, repair shops, stables, and service hubs.
-
-## 14. Design constraints and success criteria
-
-- Start with a small, coherent, testable game loop.
-- Validate the fun and retention of the core loop before expanding content.
-- Server authority is required for persistent shared-world state and economy integrity.
-- Protect offline assets.
-- Keep the economy resistant to exploits, duplication, and uncontrolled inflation.
-- Measure onboarding completion, survival-loop engagement, social cooperation, trade activity, server stability, and operating cost.
-
-## 15. Open decisions
-
-1. Final name and visual identity.
-2. Biome list, world scale, and island layout.
-3. Core survival loop and initial resource set.
-4. Combat model and detailed PvP rules.
-5. Death penalties and item recovery.
-6. Land-claim limits and territory governance.
-7. Initial professions and economy balancing.
-8. Client engine/technology and target performance.
-9. Server simulation model, regional topology, and persistence limits.
-10. Initial scope for voice chat and moderation operations.
-11. Monetization details and platform availability.
-
-## 16. Change control
-
-When a decision is approved, update this document and the relevant roadmap/architecture sections. Label proposals and unresolved questions clearly; do not silently convert suggestions into commitments.
+### 17.7 Scope control
+These are approved product directions, not requirements to implement all systems in the first playable build. The first 3D vertical slice remains a small offline-capable survival loop. Multiplayer, regional markets, persistent world simulation, advanced wildlife, ships, and group governance are architectural expansion targets and must be introduced in later testable phases.
