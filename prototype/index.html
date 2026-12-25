@@ -34,6 +34,15 @@ button:active{background:#3e725b;transform:scale(.98)}button:disabled{opacity:.3
 #rightControls{display:flex;gap:7px;align-items:center}
 #rightControls button{width:76px;height:64px;font-size:11px}
 #restart{background:#47372e;border-color:#7e6650}
+#buildMenu{position:absolute;inset:12px;z-index:5;background:#102a2af2;border:1px solid #6d9d83;border-radius:14px;padding:12px;display:none;flex-direction:column;gap:9px;overflow:auto}
+#buildMenu.open{display:flex}
+#buildMenu .recipeGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+#buildMenu button{min-height:42px}
+#buildMenu .menuActions{display:flex;gap:7px}
+#buildMenu .menuActions button{flex:1}
+#buildMenu .selected{border-color:#e5c779;background:#45634d}
+#buildMenu small{color:#b6cbbd;font-weight:400}
+#placeHint{font-size:11px;color:#e5c779;text-align:center}
 @media(min-width:700px){#app{max-width:760px;margin:auto;width:100%}#world{min-height:300px}#controls{min-height:125px}}
 </style>
 </head>
@@ -45,12 +54,24 @@ button:active{background:#3e725b;transform:scale(.98)}button:disabled{opacity:.3
  <div class="stat"><div class="statline"><span>آب</span><b id="waterN">100</b></div><div class="track"><div id="water" class="fill" style="background:#79c8df"></div></div></div>
  <div class="stat"><div class="statline"><span>غذا</span><b id="foodN">100</b></div><div class="track"><div id="food" class="fill" style="background:#e5c779"></div></div></div>
 </section>
-<main id="world"><canvas id="game"></canvas><div id="toast"></div><div id="hint">حرکت کن، منابع را جمع کن و زنده بمان</div></main>
+<main id="world"><canvas id="game"></canvas><div id="toast"></div><div id="hint">حرکت کن، منابع را جمع کن و زنده بمان</div>
+ <div id="buildMenu">
+  <strong>ساخت‌وساز و ابزار</strong>
+  <div class="recipeGrid">
+   <button data-recipe="shelter">⛺ سرپناه <small>۵ چوب</small></button>
+   <button data-recipe="campfire">🔥 آتشدان <small>۳ چوب + ۲ سنگ</small></button>
+   <button data-recipe="chest">📦 انبار <small>۶ چوب + ۲ سنگ</small></button>
+   <button data-recipe="axe">🪓 تبر سنگی <small>۳ چوب + ۲ سنگ</small></button>
+  </div>
+  <div id="placeHint">یک سازه انتخاب کن؛ سپس در محل مناسب قرار بده.</div>
+  <div class="menuActions"><button id="placeBuild" disabled>قرار دادن سازه</button><button id="cancelBuild">بستن</button></div>
+ </div>
+</main>
 <section id="bottom">
  <div class="panel"><div class="paneltitle">کوله‌پشتی</div><div id="inventory"><span class="item">🪵 چوب: 0</span><span class="item">🫐 توت: 0</span><span class="item">🥥 نارگیل: 0</span></div></div>
  <div class="panel"><div class="paneltitle">اقدامات</div><div class="actions">
   <button id="gather">برداشت منابع</button><button id="drink">نوشیدن آب</button>
-  <button id="eat">خوردن غذا</button><button id="craft">ساخت سرپناه (۵ چوب)</button>
+  <button id="eat">خوردن غذا</button><button id="craft">ساخت‌وساز و ابزار</button><button id="storage" disabled>انبار</button>
  </div></div>
 </section>
 <section id="controls">
@@ -66,10 +87,11 @@ button:active{background:#3e725b;transform:scale(.98)}button:disabled{opacity:.3
 (()=>{
 const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
 const $=id=>document.getElementById(id);
-let W=900,H=560,player,items,inv,stats,day,tick,move={x:0,y:0},shelter,ended,last=0;
+let W=900,H=560,player,items,inv,stats,day,tick,move={x:0,y:0},structures,storage,selectedBuild=null,axe=false,ended,last=0;
+const recipes={shelter:{wood:5,stone:0,label:'سرپناه'},campfire:{wood:3,stone:2,label:'آتشدان'},chest:{wood:6,stone:2,label:'انبار'},axe:{wood:3,stone:2,label:'تبر سنگی'}};
 const rand=(a,b)=>a+Math.random()*(b-a);
 function reset(){
- player={x:W*.5,y:H*.53,r:13};inv={wood:0,berry:0,coconut:0};stats={health:100,water:100,food:100};day=1;tick=0;shelter=null;ended=false;move={x:0,y:0};
+ player={x:W*.5,y:H*.53,r:13};inv={wood:0,stone:0,berry:0,coconut:0};storage={wood:0,stone:0,berry:0,coconut:0};structures=[];axe=false;selectedBuild=null;stats={health:100,water:100,food:100};day=1;tick=0;ended=false;move={x:0,y:0};$('buildMenu').classList.remove('open');
  items=[];
  for(let i=0;i<32;i++){let t=['tree','berry','palm','rock'][i%4];items.push({x:rand(45,W-45),y:rand(45,H-45),type:t,r:t==='tree'?19:14,taken:false});}
  toast('به جزیره خوش آمدی. منابع اطرافت را پیدا کن.');
@@ -95,8 +117,14 @@ function draw(){
   if(o.type==='rock'){ctx.fillStyle='#858b7d';ctx.beginPath();ctx.moveTo(-14,8);ctx.lineTo(-9,-8);ctx.lineTo(5,-13);ctx.lineTo(15,1);ctx.lineTo(10,11);ctx.closePath();ctx.fill();}
   ctx.restore();
  }
- // shelter
- if(shelter){ctx.fillStyle='#76543a';ctx.beginPath();ctx.moveTo(shelter.x+42,shelter.y+22);ctx.lineTo(shelter.x+88,shelter.y-28);ctx.lineTo(shelter.x+134,shelter.y+22);ctx.closePath();ctx.fill();ctx.fillStyle='#3b3028';ctx.fillRect(shelter.x+78,shelter.y+1,19,21);}
+ // placed structures remain fixed in the world
+ for(const s of structures){ctx.save();ctx.translate(s.x,s.y);
+  if(s.type==='shelter'){ctx.fillStyle='#76543a';ctx.beginPath();ctx.moveTo(-48,22);ctx.lineTo(0,-30);ctx.lineTo(48,22);ctx.closePath();ctx.fill();ctx.fillStyle='#3b3028';ctx.fillRect(-10,1,20,21);}
+  if(s.type==='campfire'){ctx.fillStyle='#77736a';ctx.beginPath();ctx.arc(0,8,19,0,Math.PI*2);ctx.fill();ctx.fillStyle='#e07b39';ctx.beginPath();ctx.moveTo(-10,8);ctx.quadraticCurveTo(-15,-18,0,-25);ctx.quadraticCurveTo(16,-12,9,8);ctx.fill();ctx.fillStyle='#f4d36d';ctx.beginPath();ctx.moveTo(-4,8);ctx.quadraticCurveTo(-5,-7,3,-13);ctx.quadraticCurveTo(11,-1,5,8);ctx.fill();}
+  if(s.type==='chest'){ctx.fillStyle='#805735';ctx.fillRect(-22,-13,44,28);ctx.fillStyle='#d2aa64';ctx.fillRect(-22,-3,44,5);ctx.fillStyle='#e4c47d';ctx.fillRect(-3,-2,6,9);}
+  ctx.restore();
+ }
+ if(selectedBuild&&selectedBuild!=='axe'){ctx.save();ctx.globalAlpha=.48;ctx.translate(player.x,player.y);ctx.strokeStyle='#f4e5a5';ctx.setLineDash([7,5]);ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,0,38,0,Math.PI*2);ctx.stroke();ctx.restore();}
  // player shadow/body
  ctx.fillStyle='#345340';ctx.beginPath();ctx.ellipse(player.x,player.y+10,12,6,0,0,7);ctx.fill();
  ctx.fillStyle='#f0d0a0';ctx.beginPath();ctx.arc(player.x,player.y-5,8,0,7);ctx.fill();
@@ -105,15 +133,25 @@ function draw(){
 }
 function updateUI(){
  for(const k of ['health','water','food']){$(k).style.width=Math.max(0,stats[k])+'%';$(k+'N').textContent=Math.round(stats[k]);}
- $('inventory').innerHTML='<span class="item">🪵 چوب: '+inv.wood+'</span><span class="item">🫐 توت: '+inv.berry+'</span><span class="item">🥥 نارگیل: '+inv.coconut+'</span>';
+ $('inventory').innerHTML='<span class="item">🪵 چوب: '+inv.wood+'</span><span class="item">🪨 سنگ: '+inv.stone+'</span><span class="item">🫐 توت: '+inv.berry+'</span><span class="item">🥥 نارگیل: '+inv.coconut+'</span><span class="item">🪓 تبر: '+(axe?'دارد':'ندارد')+'</span>';
  $('clock').textContent='روز '+day+' · '+(tick%3===0?'صبح':tick%3===1?'ظهر':'شب');
- $('craft').disabled=inv.wood<5||shelter;
+ $('craft').disabled=ended;
+ const chest=structures.find(s=>s.type==='chest'&&Math.hypot(s.x-player.x,s.y-player.y)<65);
+ $('storage').disabled=!chest||ended;
+ $('placeBuild').disabled=!selectedBuild||selectedBuild==='axe'||!canAfford(selectedBuild)||ended;
+ document.querySelectorAll('[data-recipe]').forEach(b=>b.classList.toggle('selected',b.dataset.recipe===selectedBuild));
+ if(selectedBuild&&selectedBuild!=='axe')$('placeHint').textContent='محل مناسب را با حرکت انتخاب کن، سپس «قرار دادن سازه» را بزن.';
+ else if(selectedBuild==='axe')$('placeHint').textContent='تبر سنگی با موفقیت ساخته شد.';
+ else $('placeHint').textContent='یک سازه یا ابزار انتخاب کن؛ سپس در محل مناسب قرار بده.';
 }
 function step(dt){
  if(ended)return;
  tick+=dt;
  stats.water=Math.max(0,stats.water-dt*.42);stats.food=Math.max(0,stats.food-dt*.22);
  if(stats.water<=0||stats.food<=0)stats.health=Math.max(0,stats.health-dt*.6);
+ const sheltered=structures.some(s=>s.type==='shelter'&&Math.hypot(s.x-player.x,s.y-player.y)<75);
+ const nearFire=structures.some(s=>s.type==='campfire'&&Math.hypot(s.x-player.x,s.y-player.y)<70);
+ if(sheltered||nearFire)stats.health=Math.min(100,stats.health+dt*(nearFire?.35:.12));
  if(stats.health<=0){ended=true;toast('از پا افتادی. بازی را دوباره شروع کن.');}
  if(tick>90){tick=0;day++;}
  player.x=Math.max(28,Math.min(W-28,player.x+move.x*dt*105));
@@ -121,10 +159,34 @@ function step(dt){
  updateUI();draw();
 }
 function nearest(){let best=null,dist=48;for(const o of items){if(o.taken)continue;let d=Math.hypot(o.x-player.x,o.y-player.y);if(d<dist){best=o;dist=d;}}return best;}
-$('gather').onclick=()=>{if(ended)return;const o=nearest();if(!o){toast('به منبع نزدیک شو تا برداشت کنی.');return;}o.taken=true;if(o.type==='tree'||o.type==='rock')inv.wood+=o.type==='tree'?2:1;else if(o.type==='berry')inv.berry+=2;else inv.coconut+=1;toast('منبع جمع‌آوری شد.');updateUI();draw();};
+function canAfford(type){const r=recipes[type];return !!r&&inv.wood>=r.wood&&inv.stone>=r.stone;}
+function selectRecipe(type){
+ if(type==='axe'){
+  if(axe){toast('تبر سنگی را از قبل داری.');return;}
+  if(!canAfford(type)){toast('چوب یا سنگ کافی نداری.');return;}
+  inv.wood-=recipes.axe.wood;inv.stone-=recipes.axe.stone;axe=true;selectedBuild=null;toast('تبر سنگی ساخته شد؛ برداشت چوب سریع‌تر می‌شود.');updateUI();return;
+ }
+ if(!canAfford(type)){toast('منابع کافی نداری.');return;}
+ selectedBuild=type;$('buildMenu').classList.add('open');updateUI();
+}
+function placeStructure(){
+ if(!selectedBuild||selectedBuild==='axe'||!canAfford(selectedBuild))return;
+ const d=Math.hypot(player.x-W*.19,player.y-H*.28);
+ if(d<115){toast('اینجا نزدیک برکه است؛ محل دیگری انتخاب کن.');return;}
+ if(structures.some(s=>Math.hypot(s.x-player.x,s.y-player.y)<95)){toast('این محل به سازه دیگری خیلی نزدیک است.');return;}
+ if(player.x<75||player.x>W-75||player.y<75||player.y>H-75){toast('برای ساخت به فضای بازتری برو.');return;}
+ const r=recipes[selectedBuild];inv.wood-=r.wood;inv.stone-=r.stone;
+ structures.push({type:selectedBuild,x:player.x,y:player.y});
+ toast(r.label+' ساخته و در همین محل مستقر شد.');selectedBuild=null;$('buildMenu').classList.remove('open');updateUI();draw();
+}
+$('gather').onclick=()=>{if(ended)return;const o=nearest();if(!o){toast('به منبع نزدیک شو تا برداشت کنی.');return;}o.taken=true;if(o.type==='tree')inv.wood+=axe?3:2;else if(o.type==='rock')inv.stone+=1;else if(o.type==='berry')inv.berry+=2;else inv.coconut+=1;toast(o.type==='rock'?'سنگ جمع‌آوری شد.':'منبع جمع‌آوری شد.');updateUI();draw();};
 $('drink').onclick=()=>{if(ended)return;if(Math.hypot(player.x-W*.19,player.y-H*.28)<100){stats.water=Math.min(100,stats.water+38);toast('آب نوشیدی.');}else toast('برای نوشیدن باید کنار برکه باشی.');updateUI();};
 $('eat').onclick=()=>{if(ended)return;if(inv.berry>0){inv.berry--;stats.food=Math.min(100,stats.food+24);toast('توت خوردی.');}else if(inv.coconut>0){inv.coconut--;stats.food=Math.min(100,stats.food+18);stats.water=Math.min(100,stats.water+8);toast('نارگیل خوردی.');}else toast('غذایی در کوله‌پشتی نداری.');updateUI();};
-$('craft').onclick=()=>{if(inv.wood<5||shelter||ended)return;inv.wood-=5;shelter={x:player.x,y:player.y};toast('سرپناه در این مکان مستقر شد.');updateUI();draw();};
+$('craft').onclick=()=>{if(ended)return;$('buildMenu').classList.add('open');};
+document.querySelectorAll('[data-recipe]').forEach(b=>b.onclick=()=>selectRecipe(b.dataset.recipe));
+$('placeBuild').onclick=placeStructure;
+$('cancelBuild').onclick=()=>{$('buildMenu').classList.remove('open');selectedBuild=null;updateUI();draw();};
+$('storage').onclick=()=>{const chest=structures.find(s=>s.type==='chest'&&Math.hypot(s.x-player.x,s.y-player.y)<65);if(!chest)return;let moved=false;for(const k of Object.keys(inv)){if(inv[k]>0){storage[k]+=inv[k];inv[k]=0;moved=true;}}if(moved){toast('همه منابع کوله به انبار منتقل شد.');}else{for(const k of Object.keys(storage)){inv[k]+=storage[k];storage[k]=0;}toast('منابع انبار به کوله منتقل شد.');}updateUI();};
 $('restart').onclick=reset;
 document.querySelectorAll('[data-dir]').forEach(b=>{const dir=b.dataset.dir;const set=on=>{if(dir==='stop'){if(on)move={x:0,y:0};return;}const v={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]}[dir];if(on)move={x:v[0],y:v[1]};else if(move.x===v[0]&&move.y===v[1])move={x:0,y:0};};b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);set(true)});b.addEventListener('pointerup',()=>set(false));b.addEventListener('pointercancel',()=>set(false));b.addEventListener('lostpointercapture',()=>set(false));});
 let lastTime=0;function loop(t){const dt=Math.min((t-lastTime)/1000||0,.05);lastTime=t;if(dt>0)step(dt);requestAnimationFrame(loop);}
