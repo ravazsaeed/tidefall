@@ -1,0 +1,1 @@
+Temporary workflow trigger for validating the Godot Web preview pipeline. This file is not part of the game build and should not be merged.
