@@ -172,7 +172,7 @@ function updateUI(){
  $('craft').disabled=ended;
  const chest=structures.find(s=>s.type==='chest'&&Math.hypot(s.x-player.x,s.y-player.y)<65);
  $('storage').disabled=!chest||ended;
- if($('storageMenu').classList.contains('open'))renderStorage();
+
  $('placeBuild').disabled=!selectedBuild||selectedBuild==='axe'||!canAfford(selectedBuild)||ended;
  $('placementControls').classList.toggle('show',!!selectedBuild&&selectedBuild!=='axe');
  document.querySelectorAll('[data-recipe]').forEach(b=>b.classList.toggle('selected',b.dataset.recipe===selectedBuild));
