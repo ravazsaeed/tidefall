@@ -17,7 +17,15 @@ header{display:flex;align-items:center;justify-content:space-between;min-height:
 .track{height:6px;background:#0d2222;border-radius:8px;overflow:hidden}.fill{height:100%;width:100%;border-radius:8px;transition:width .2s}
 #world{position:relative;flex:1;min-height:180px;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#5d9b78}
 canvas{display:block;width:100%;height:100%;touch-action:none}
-#toast{position:absolute;top:10px;left:50%;transform:translateX(-50%);background:#102a2add;border:1px solid #6d9d83;border-radius:20px;padding:7px 12px;font-size:12px;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .2s}
+#toast{position:absolute;z-index:10;left:50%;bottom:12px;top:auto;transform:translateX(-50%);width:min(92%,440px);background:#102a2af5;border:2px solid #e5c779;border-radius:12px;padding:11px 14px;font-size:13px;line-height:1.55;text-align:center;white-space:normal;overflow-wrap:anywhere;pointer-events:none;opacity:0;transition:opacity .2s;box-shadow:0 5px 18px #0007}
+#toast.error{border-color:#e78b70;background:#3a2422f5;color:#fff}
+#hint{top:9px;bottom:auto;right:9px;max-width:70%;font-size:10px;line-height:1.4;opacity:.88}
+#storageMenu{position:absolute;inset:12px;z-index:6;background:#102a2af5;border:1px solid #6d9d83;border-radius:14px;padding:12px;display:none;flex-direction:column;gap:8px;overflow:auto}
+#storageMenu.open{display:flex}
+.storageRow{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:6px;background:#193b38;border-radius:9px;padding:7px;font-size:12px}
+.storageRow .amount{color:#e5c779;white-space:nowrap}
+.storageRow button{min-height:34px;padding:5px 9px;min-width:42px}
+#storageMenu .storageClose{width:100%}
 #hint{position:absolute;bottom:9px;right:9px;background:#102a2acc;border-radius:9px;padding:6px 9px;font-size:11px;color:#e8e1c8;pointer-events:none}
 #bottom{display:grid;grid-template-columns:1fr 1.15fr;gap:8px}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:9px}
@@ -57,7 +65,8 @@ button:active{background:#3e725b;transform:scale(.98)}button:disabled{opacity:.3
  <div class="stat"><div class="statline"><span>آب</span><b id="waterN">100</b></div><div class="track"><div id="water" class="fill" style="background:#79c8df"></div></div></div>
  <div class="stat"><div class="statline"><span>غذا</span><b id="foodN">100</b></div><div class="track"><div id="food" class="fill" style="background:#e5c779"></div></div></div>
 </section>
-<main id="world"><canvas id="game"></canvas><div id="toast"></div><div id="hint">حرکت کن، منابع را جمع کن و زنده بمان</div>
+<main id="world"><canvas id="game"></canvas><div id="toast" role="status" aria-live="polite"></div><div id="hint">با کلیدهای پایین حرکت کن؛ نزدیک منابع، «برداشت منابع» را بزن.</div>
+ <div id="storageMenu"><strong>مدیریت انبار</strong><div id="storageRows"></div><small>با + یک واحد از کوله به انبار می‌رود؛ با − یک واحد به کوله برمی‌گردد.</small><button class="storageClose" id="closeStorage">بستن</button></div>
  <div id="buildMenu">
   <strong>ساخت‌وساز و ابزار</strong>
   <div class="recipeGrid">
@@ -102,7 +111,7 @@ function reset(){
  draw();
 }
 function resize(){const r=canvas.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);canvas.width=Math.floor(r.width*d);canvas.height=Math.floor(r.height*d);ctx.setTransform(canvas.width/W,0,0,canvas.height/H,0,0);draw();}
-function toast(s){const el=$('toast');el.textContent=s;el.style.opacity=1;clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.style.opacity=0,1800);}
+function toast(s,kind='info'){const el=$('toast');el.textContent=s;el.classList.toggle('error',kind==='error');el.style.opacity=1;clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.style.opacity=0,3600);}
 function draw(){
  ctx.clearRect(0,0,W,H);
  // island ground
@@ -142,6 +151,7 @@ function updateUI(){
  $('craft').disabled=ended;
  const chest=structures.find(s=>s.type==='chest'&&Math.hypot(s.x-player.x,s.y-player.y)<65);
  $('storage').disabled=!chest||ended;
+ if($('storageMenu').classList.contains('open'))renderStorage();
  $('placeBuild').disabled=!selectedBuild||selectedBuild==='axe'||!canAfford(selectedBuild)||ended;
  $('placementControls').classList.toggle('show',!!selectedBuild&&selectedBuild!=='axe');
  document.querySelectorAll('[data-recipe]').forEach(b=>b.classList.toggle('selected',b.dataset.recipe===selectedBuild));
@@ -152,7 +162,7 @@ function updateUI(){
 function step(dt){
  if(ended)return;
  tick+=dt;
- stats.water=Math.max(0,stats.water-dt*.42);stats.food=Math.max(0,stats.food-dt*.22);
+ stats.water=Math.max(0,stats.water-dt*.10);stats.food=Math.max(0,stats.food-dt*.055);
  if(stats.water<=0||stats.food<=0)stats.health=Math.max(0,stats.health-dt*.6);
  const sheltered=structures.some(s=>s.type==='shelter'&&Math.hypot(s.x-player.x,s.y-player.y)<75);
  const nearFire=structures.some(s=>s.type==='campfire'&&Math.hypot(s.x-player.x,s.y-player.y)<70);
@@ -165,10 +175,15 @@ function step(dt){
 }
 function nearest(){let best=null,dist=48;for(const o of items){if(o.taken)continue;let d=Math.hypot(o.x-player.x,o.y-player.y);if(d<dist){best=o;dist=d;}}return best;}
 function canAfford(type){const r=recipes[type];return !!r&&inv.wood>=r.wood&&inv.stone>=r.stone;}
+const resourceNames={wood:'🪵 چوب',stone:'🪨 سنگ',berry:'🫐 توت',coconut:'🥥 نارگیل'};
+function renderStorage(){
+ $('storageRows').innerHTML=Object.keys(resourceNames).map(k=>'<div class="storageRow"><span>'+resourceNames[k]+'</span><span class="amount">کوله '+inv[k]+' | انبار '+storage[k]+'</span><span><button data-store="'+k+'" data-delta="-1" '+(storage[k]<1?'disabled':'')+'>−</button><button data-store="'+k+'" data-delta="1" '+(inv[k]<1?'disabled':'')+'>+</button></span></div>').join('');
+ $('storageRows').querySelectorAll('[data-store]').forEach(b=>b.onclick=()=>{const k=b.dataset.store,d=Number(b.dataset.delta);if(d>0&&inv[k]>0){inv[k]--;storage[k]++;}else if(d<0&&storage[k]>0){storage[k]--;inv[k]++;}renderStorage();updateUI();});
+}
 function selectRecipe(type){
  if(type==='axe'){
   if(axe){toast('تبر سنگی را از قبل داری.');return;}
-  if(!canAfford(type)){toast('چوب یا سنگ کافی نداری.');return;}
+  if(!canAfford(type)){toast(type==='axe'?'مواد اولیه کافی نیست. برای تبر سنگی به ۳ چوب و ۲ سنگ نیاز داری.':'مواد اولیه کافی نیست؛ مقدار موردنیاز در فهرست ساخت نوشته شده است.','error');return;}
   inv.wood-=recipes.axe.wood;inv.stone-=recipes.axe.stone;axe=true;selectedBuild=null;$('buildMenu').classList.remove('open');toast('تبر سنگی ساخته شد؛ برداشت چوب سریع‌تر می‌شود.');updateUI();return;
  }
  if(!canAfford(type)){toast('منابع کافی نداری.');return;}
@@ -192,7 +207,8 @@ document.querySelectorAll('[data-recipe]').forEach(b=>b.onclick=()=>selectRecipe
 $('placeBuild').onclick=placeStructure;
 $('cancelBuild').onclick=()=>{$('buildMenu').classList.remove('open');selectedBuild=null;updateUI();draw();};
 $('abortPlacement').onclick=()=>{selectedBuild=null;updateUI();draw();};
-$('storage').onclick=()=>{const chest=structures.find(s=>s.type==='chest'&&Math.hypot(s.x-player.x,s.y-player.y)<65);if(!chest)return;let moved=false;for(const k of Object.keys(inv)){if(inv[k]>0){storage[k]+=inv[k];inv[k]=0;moved=true;}}if(moved){toast('همه منابع کوله به انبار منتقل شد.');}else{for(const k of Object.keys(storage)){inv[k]+=storage[k];storage[k]=0;}toast('منابع انبار به کوله منتقل شد.');}updateUI();};
+$('storage').onclick=()=>{const chest=structures.find(s=>s.type==='chest'&&Math.hypot(s.x-player.x,s.y-player.y)<65);if(!chest)return;renderStorage();$('storageMenu').classList.add('open');};
+$('closeStorage').onclick=()=>{$('storageMenu').classList.remove('open');};
 $('restart').onclick=reset;
 document.querySelectorAll('[data-dir]').forEach(b=>{const dir=b.dataset.dir;const set=on=>{if(dir==='stop'){if(on)move={x:0,y:0};return;}const v={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]}[dir];if(on)move={x:v[0],y:v[1]};else if(move.x===v[0]&&move.y===v[1])move={x:0,y:0};};b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);set(true)});b.addEventListener('pointerup',()=>set(false));b.addEventListener('pointercancel',()=>set(false));b.addEventListener('lostpointercapture',()=>set(false));});
 let lastTime=0;function loop(t){const dt=Math.min((t-lastTime)/1000||0,.05);lastTime=t;if(dt>0)step(dt);requestAnimationFrame(loop);}
