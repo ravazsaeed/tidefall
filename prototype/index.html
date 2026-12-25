@@ -8,7 +8,7 @@
 <style>
 :root{color-scheme:dark;--bg:#102a2a;--panel:#193b38;--line:#315b52;--sand:#d8c49a;--mint:#9ed8b2;--muted:#a9c1b6;--danger:#e78b70}
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}html,body{position:fixed;inset:0;margin:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:none;background:var(--bg);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#f4f1e7;touch-action:none}
-#app{position:absolute;inset:0;height:100%;min-height:100dvh;width:100%;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 8px env(safe-area-inset-bottom);gap:5px;overflow:hidden;overscroll-behavior:none;touch-action:none}
+#app{position:fixed;inset:0;height:100%;height:100dvh;min-height:0;width:100%;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 8px env(safe-area-inset-bottom);gap:5px;overflow:hidden;overscroll-behavior:none;touch-action:none}
 header{display:flex;align-items:center;justify-content:space-between;min-height:44px}
 .brand{font-weight:900;letter-spacing:2px;color:var(--sand)}.sub{font-size:11px;color:var(--muted)}
 #stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
@@ -112,6 +112,10 @@ button:active{background:#3e725b;transform:scale(.98)}button:disabled{opacity:.3
 </div>
 <script>
 (()=>{
+// Lock the document viewport on mobile Safari: no page pan, rubber-band scroll, or pinch zoom.
+document.addEventListener('touchmove',e=>{if(e.cancelable)e.preventDefault();},{passive:false});
+['gesturestart','gesturechange','gestureend'].forEach(type=>document.addEventListener(type,e=>e.preventDefault(),{passive:false}));
+window.addEventListener('wheel',e=>{if(e.ctrlKey)e.preventDefault();},{passive:false});
 const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
 const $=id=>document.getElementById(id);
 let W=900,H=560,player,items,inv,stats,day,tick,move={x:0,y:0},structures,storage,selectedBuild=null,axe=false,ended,last=0,tutorialDismissed=false;const MAX_WEIGHT=30;const weights={wood:1,stone:2,berry:.25,coconut:1};
