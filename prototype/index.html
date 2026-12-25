@@ -121,7 +121,32 @@ const $=id=>document.getElementById(id);
 let W=900,H=560,player,items,inv,stats,day,tick,move={x:0,y:0},structures,storage,selectedBuild=null,axe=false,ended,last=0,tutorialDismissed=false;const MAX_WEIGHT=30;const weights={wood:1,stone:2,berry:.25,coconut:1};
 const recipes={shelter:{wood:5,stone:0,label:'سرپناه'},campfire:{wood:3,stone:2,label:'آتشدان'},chest:{wood:6,stone:2,label:'انبار'},axe:{wood:3,stone:2,label:'تبر سنگی'}};
 const rand=(a,b)=>a+Math.random()*(b-a);
-function reset(){
+const SAVE_KEY='tidefall_save_v1';let saveClock=0;
+function saveGame(){
+ try{
+  const snapshot={version:1,player,items,inv,storage,stats,day,tick,structures,axe,tutorialDismissed};
+  localStorage.setItem(SAVE_KEY,JSON.stringify(snapshot));
+  return true;
+ }catch(e){return false;}
+}
+function loadGame(){
+ try{
+  const raw=localStorage.getItem(SAVE_KEY);if(!raw)return false;
+  const s=JSON.parse(raw);
+  if(!s||s.version!==1||!s.player||!Array.isArray(s.items)||!s.inv||!s.storage||!s.stats||!Array.isArray(s.structures))return false;
+  player={x:Number(s.player.x),y:Number(s.player.y),r:13};
+  if(!Number.isFinite(player.x)||!Number.isFinite(player.y))return false;
+  items=s.items;inv={wood:0,stone:0,berry:0,coconut:0,...s.inv};storage={wood:0,stone:0,berry:0,coconut:0,...s.storage};
+  stats={health:100,water:100,food:100,...s.stats};day=Math.max(1,Number(s.day)||1);tick=Math.max(0,Number(s.tick)||0);
+  structures=s.structures;axe=!!s.axe;selectedBuild=null;ended=stats.health<=0;move={x:0,y:0};
+  tutorialDismissed=!!s.tutorialDismissed;$('hint').style.display=tutorialDismissed?'none':'block';
+  $('buildMenu').classList.remove('open');$('storageMenu').classList.remove('open');$('inventoryDrawer').classList.remove('open');
+  updateUI();updateContextActions();draw();toast('پیشرفت قبلی بازی با موفقیت بازیابی شد.');return true;
+ }catch(e){return false;}
+}
+function reset(clearSaved=true){
+ if(clearSaved){try{localStorage.removeItem(SAVE_KEY);}catch(e){}}
+ saveClock=0;
  player={x:W*.5,y:H*.53,r:13};inv={wood:0,stone:0,berry:0,coconut:0};storage={wood:0,stone:0,berry:0,coconut:0};structures=[];axe=false;selectedBuild=null;stats={health:100,water:100,food:100};day=1;tick=0;ended=false;move={x:0,y:0};tutorialDismissed=false;$('hint').style.display='block';$('buildMenu').classList.remove('open');
  items=[];
  for(let i=0;i<32;i++){let t=['tree','berry','palm','rock'][i%4];items.push({x:rand(45,W-45),y:rand(45,H-45),type:t,r:t==='tree'?19:14,taken:false});}
@@ -191,6 +216,7 @@ function step(dt){
  if(sheltered||nearFire)stats.health=Math.min(100,stats.health+dt*(nearFire?.35:.12));
  if(stats.health<=0){ended=true;toast('از پا افتادی. بازی را دوباره شروع کن.');}
  if(tick>90){tick=0;day++;}
+ saveClock+=dt;if(saveClock>=2){saveGame();saveClock=0;}
  if(!tutorialDismissed&&(move.x!==0||move.y!==0)){tutorialDismissed=true;$('hint').style.display='none';}
  player.x=Math.max(28,Math.min(W-28,player.x+move.x*dt*105));
  player.y=Math.max(28,Math.min(H-28,player.y+move.y*dt*105));
@@ -232,7 +258,9 @@ $('cancelBuild').onclick=()=>{$('buildMenu').classList.remove('open');selectedBu
 $('abortPlacement').onclick=()=>{selectedBuild=null;updateUI();draw();};
 $('storage').onclick=()=>{const chest=structures.find(s=>s.type==='chest'&&Math.hypot(s.x-player.x,s.y-player.y)<65);if(!chest)return;renderStorage();$('storageMenu').classList.add('open');};
 $('closeStorage').onclick=()=>{$('storageMenu').classList.remove('open');};
-$('restart').onclick=reset;
+$('restart').onclick=()=>reset(true);
+window.addEventListener('pagehide',saveGame);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')saveGame();});
 $('contextAction').onclick=()=>$('gather').click();$('contextDrink').onclick=()=>$('drink').click();$('contextEat').onclick=()=>$('eat').click();
 $('inventoryToggle').onclick=()=>$('inventoryDrawer').classList.add('open');$('closeInventory').onclick=()=>$('inventoryDrawer').classList.remove('open');
 const joy=$('joystick'),knob=$('joyKnob');let joyPointer=null;
@@ -243,7 +271,7 @@ function joyEnd(e){if(e.pointerId!==joyPointer)return;joyPointer=null;move={x:0,
 joy.addEventListener('pointerup',joyEnd);joy.addEventListener('pointercancel',joyEnd);joy.addEventListener('lostpointercapture',joyEnd);
 let lastTime=0;function loop(t){const dt=Math.min((t-lastTime)/1000||0,.05);lastTime=t;if(dt>0)step(dt);requestAnimationFrame(loop);}
 window.addEventListener('resize',resize);
-reset();resize();requestAnimationFrame(loop);
+if(!loadGame())reset(true);resize();requestAnimationFrame(loop);
 })();
 </script>
 </body></html>
