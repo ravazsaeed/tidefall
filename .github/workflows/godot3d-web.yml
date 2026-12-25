@@ -14,7 +14,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: tidefall-godot3d-web-${{ github.ref }}
@@ -57,6 +57,20 @@ jobs:
             --export-release "Web" build/web/index.html
           test -s godot3d/build/web/index.html
           find godot3d/build/web -maxdepth 1 -type f -printf '%f %s bytes\\n'
+
+      - name: Publish Web assets to isolated preview branch
+        shell: bash
+        run: |
+          git worktree add --detach /tmp/tidefall-web-dist HEAD
+          find /tmp/tidefall-web-dist -mindepth 1 -maxdepth 1 -exec rm -rf {} +
+          cp -a godot3d/build/web/. /tmp/tidefall-web-dist/
+          gzip -9 -c /tmp/tidefall-web-dist/index.wasm > /tmp/tidefall-web-dist/index.wasm.gz
+          rm /tmp/tidefall-web-dist/index.wasm
+          cd /tmp/tidefall-web-dist
+          git switch --orphan godot3d-web-dist
+          git add -A
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "Publish Godot Web preview assets"
+          git push --force origin HEAD:refs/heads/godot3d-web-dist
 
       - name: Upload Web build artifact
         uses: actions/upload-artifact@v4
