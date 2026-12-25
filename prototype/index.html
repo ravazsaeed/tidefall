@@ -7,15 +7,15 @@
 <title>TIDEFALL — Island Survival Prototype</title>
 <style>
 :root{color-scheme:dark;--bg:#102a2a;--panel:#193b38;--line:#315b52;--sand:#d8c49a;--mint:#9ed8b2;--muted:#a9c1b6;--danger:#e78b70}
-*{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#f4f1e7;touch-action:none}
-#app{height:100dvh;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 8px env(safe-area-inset-bottom);gap:5px}
+*{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}html,body{position:fixed;inset:0;margin:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:none;background:var(--bg);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#f4f1e7;touch-action:none}
+#app{position:absolute;inset:0;height:100%;min-height:100dvh;width:100%;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 8px env(safe-area-inset-bottom);gap:5px;overflow:hidden;overscroll-behavior:none;touch-action:none}
 header{display:flex;align-items:center;justify-content:space-between;min-height:44px}
 .brand{font-weight:900;letter-spacing:2px;color:var(--sand)}.sub{font-size:11px;color:var(--muted)}
 #stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .stat{background:#193b38;border:1px solid var(--line);border-radius:11px;padding:7px 9px}
 .statline{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-bottom:5px}
 .track{height:6px;background:#0d2222;border-radius:8px;overflow:hidden}.fill{height:100%;width:100%;border-radius:8px;transition:width .2s}
-#world{position:relative;flex:1;min-height:220px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#5d9b78}
+#world{position:relative;flex:1;min-height:220px;border:1px solid var(--line);border-radius:14px;overflow:hidden;overscroll-behavior:none;touch-action:none;background:#5d9b78}
 canvas{display:block;width:100%;height:100%;touch-action:none}
 #toast{position:relative;z-index:20;flex:0 0 25px;width:100%;height:25px;overflow:hidden;display:flex;align-items:center;justify-content:center;background:#102a2a;border:1px solid #315b52;border-radius:9px;padding:4px 10px;font-size:11px;font-weight:650;line-height:1.35;text-align:center;white-space:normal;overflow-wrap:anywhere;pointer-events:none;opacity:0;transition:opacity .18s;color:#f4f1e7}
 #toast.error{border:2px solid #ff765e;background:#541f1bf7;color:#fff;box-shadow:0 2px 10px #0007;font-size:12px}
@@ -58,7 +58,7 @@ button:active{background:#3e725b;transform:scale(.98)}button:disabled{opacity:.3
 #toolbar{display:flex;gap:7px;align-items:center;justify-content:space-between}
 #toolbar button{flex:1;min-height:46px;padding:5px 3px;font-size:11px}
 #toolbar .toolIcon{display:block;font-size:19px;margin-bottom:1px}
-#joystick{position:absolute;right:14px;bottom:14px;width:116px;height:116px;border-radius:50%;z-index:8;background:#102a2a66;border:2px solid #e8e2c277;touch-action:none;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(2px)}
+#joystick{position:absolute;right:14px;bottom:14px;width:116px;height:116px;border-radius:50%;z-index:8;background:#102a2a66;border:2px solid #e8e2c277;touch-action:none;overscroll-behavior:none;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(2px)}
 #joyKnob{width:48px;height:48px;border-radius:50%;background:#d8c49add;border:2px solid #fff3;box-shadow:0 2px 9px #0006;pointer-events:none}
 #quickActions{position:absolute;left:12px;bottom:14px;z-index:8;display:flex;flex-direction:column;gap:6px;max-width:48%}
 #quickActions button{min-width:116px;background:#193b38ed;border-color:#e5c779aa;box-shadow:0 2px 8px #0005}
