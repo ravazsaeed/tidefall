@@ -69,7 +69,7 @@ const $=id=>document.getElementById(id);
 let W=900,H=560,player,items,inv,stats,day,tick,move={x:0,y:0},shelter,ended,last=0;
 const rand=(a,b)=>a+Math.random()*(b-a);
 function reset(){
- player={x:W*.5,y:H*.53,r:13};inv={wood:0,berry:0,coconut:0};stats={health:100,water:100,food:100};day=1;tick=0;shelter=false;ended=false;move={x:0,y:0};
+ player={x:W*.5,y:H*.53,r:13};inv={wood:0,berry:0,coconut:0};stats={health:100,water:100,food:100};day=1;tick=0;shelter=null;ended=false;move={x:0,y:0};
  items=[];
  for(let i=0;i<32;i++){let t=['tree','berry','palm','rock'][i%4];items.push({x:rand(45,W-45),y:rand(45,H-45),type:t,r:t==='tree'?19:14,taken:false});}
  toast('به جزیره خوش آمدی. منابع اطرافت را پیدا کن.');
@@ -96,7 +96,7 @@ function draw(){
   ctx.restore();
  }
  // shelter
- if(shelter){ctx.fillStyle='#76543a';ctx.beginPath();ctx.moveTo(player.x+42,player.y+22);ctx.lineTo(player.x+88,player.y-28);ctx.lineTo(player.x+134,player.y+22);ctx.closePath();ctx.fill();ctx.fillStyle='#3b3028';ctx.fillRect(player.x+78,player.y+1,19,21);}
+ if(shelter){ctx.fillStyle='#76543a';ctx.beginPath();ctx.moveTo(shelter.x+42,shelter.y+22);ctx.lineTo(shelter.x+88,shelter.y-28);ctx.lineTo(shelter.x+134,shelter.y+22);ctx.closePath();ctx.fill();ctx.fillStyle='#3b3028';ctx.fillRect(shelter.x+78,shelter.y+1,19,21);}
  // player shadow/body
  ctx.fillStyle='#345340';ctx.beginPath();ctx.ellipse(player.x,player.y+10,12,6,0,0,7);ctx.fill();
  ctx.fillStyle='#f0d0a0';ctx.beginPath();ctx.arc(player.x,player.y-5,8,0,7);ctx.fill();
@@ -124,7 +124,7 @@ function nearest(){let best=null,dist=48;for(const o of items){if(o.taken)contin
 $('gather').onclick=()=>{if(ended)return;const o=nearest();if(!o){toast('به منبع نزدیک شو تا برداشت کنی.');return;}o.taken=true;if(o.type==='tree'||o.type==='rock')inv.wood+=o.type==='tree'?2:1;else if(o.type==='berry')inv.berry+=2;else inv.coconut+=1;toast('منبع جمع‌آوری شد.');updateUI();draw();};
 $('drink').onclick=()=>{if(ended)return;if(Math.hypot(player.x-W*.19,player.y-H*.28)<100){stats.water=Math.min(100,stats.water+38);toast('آب نوشیدی.');}else toast('برای نوشیدن باید کنار برکه باشی.');updateUI();};
 $('eat').onclick=()=>{if(ended)return;if(inv.berry>0){inv.berry--;stats.food=Math.min(100,stats.food+24);toast('توت خوردی.');}else if(inv.coconut>0){inv.coconut--;stats.food=Math.min(100,stats.food+18);stats.water=Math.min(100,stats.water+8);toast('نارگیل خوردی.');}else toast('غذایی در کوله‌پشتی نداری.');updateUI();};
-$('craft').onclick=()=>{if(inv.wood<5||shelter||ended)return;inv.wood-=5;shelter=true;toast('سرپناه ساختی؛ اولین قدم برای بقا!');updateUI();draw();};
+$('craft').onclick=()=>{if(inv.wood<5||shelter||ended)return;inv.wood-=5;shelter={x:player.x,y:player.y};toast('سرپناه در این مکان مستقر شد.');updateUI();draw();};
 $('restart').onclick=reset;
 document.querySelectorAll('[data-dir]').forEach(b=>{const dir=b.dataset.dir;const set=on=>{if(dir==='stop'){if(on)move={x:0,y:0};return;}const v={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]}[dir];if(on)move={x:v[0],y:v[1]};else if(move.x===v[0]&&move.y===v[1])move={x:0,y:0};};b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);set(true)});b.addEventListener('pointerup',()=>set(false));b.addEventListener('pointercancel',()=>set(false));});
 let lastTime=0;function loop(t){const dt=Math.min((t-lastTime)/1000||0,.05);lastTime=t;if(dt>0)step(dt);requestAnimationFrame(loop);}
