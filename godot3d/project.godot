@@ -1,0 +1,23 @@
+; TIDEFALL 3D — Godot 4.8 / GDScript
+; Initial scaffold only. The existing 2D prototype is intentionally untouched.
+
+config_version=5
+
+[application]
+
+config/name="TIDEFALL 3D"
+run/main_scene="res://scenes/main.tscn"
+config/features=PackedStringArray("4.8", "GL Compatibility")
+
+[display]
+
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/stretch/mode="canvas_items"
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+textures/default_filters/use_nearest_mipmap_filter=false
+environment/defaults/default_clear_color=Color(0.48, 0.68, 0.78, 1)
