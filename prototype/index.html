@@ -73,7 +73,7 @@ function reset(){
  items=[];
  for(let i=0;i<32;i++){let t=['tree','berry','palm','rock'][i%4];items.push({x:rand(45,W-45),y:rand(45,H-45),type:t,r:t==='tree'?19:14,taken:false});}
  toast('به جزیره خوش آمدی. منابع اطرافت را پیدا کن.');
- render();
+ draw();
 }
 function resize(){const r=canvas.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);canvas.width=Math.floor(r.width*d);canvas.height=Math.floor(r.height*d);ctx.setTransform(canvas.width/W,0,0,canvas.height/H,0,0);draw();}
 function toast(s){const el=$('toast');el.textContent=s;el.style.opacity=1;clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.style.opacity=0,1800);}
