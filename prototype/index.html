@@ -8,16 +8,16 @@
 <style>
 :root{color-scheme:dark;--bg:#102a2a;--panel:#193b38;--line:#315b52;--sand:#d8c49a;--mint:#9ed8b2;--muted:#a9c1b6;--danger:#e78b70}
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#f4f1e7;touch-action:none}
-#app{height:100dvh;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 12px env(safe-area-inset-bottom);gap:8px}
+#app{height:100dvh;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 8px env(safe-area-inset-bottom);gap:5px}
 header{display:flex;align-items:center;justify-content:space-between;min-height:44px}
 .brand{font-weight:900;letter-spacing:2px;color:var(--sand)}.sub{font-size:11px;color:var(--muted)}
 #stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .stat{background:#193b38;border:1px solid var(--line);border-radius:11px;padding:7px 9px}
 .statline{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-bottom:5px}
 .track{height:6px;background:#0d2222;border-radius:8px;overflow:hidden}.fill{height:100%;width:100%;border-radius:8px;transition:width .2s}
-#world{position:relative;flex:1;min-height:180px;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#5d9b78}
+#world{position:relative;flex:1;min-height:220px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#5d9b78}
 canvas{display:block;width:100%;height:100%;touch-action:none}
-#toast{position:relative;z-index:20;flex:0 0 34px;width:100%;height:34px;overflow:hidden;display:flex;align-items:center;justify-content:center;background:#102a2a;border:1px solid #315b52;border-radius:9px;padding:4px 10px;font-size:11px;font-weight:650;line-height:1.35;text-align:center;white-space:normal;overflow-wrap:anywhere;pointer-events:none;opacity:0;transition:opacity .18s;color:#f4f1e7}
+#toast{position:relative;z-index:20;flex:0 0 25px;width:100%;height:25px;overflow:hidden;display:flex;align-items:center;justify-content:center;background:#102a2a;border:1px solid #315b52;border-radius:9px;padding:4px 10px;font-size:11px;font-weight:650;line-height:1.35;text-align:center;white-space:normal;overflow-wrap:anywhere;pointer-events:none;opacity:0;transition:opacity .18s;color:#f4f1e7}
 #toast.error{border:2px solid #ff765e;background:#541f1bf7;color:#fff;box-shadow:0 2px 10px #0007;font-size:12px}
 #hint{top:9px;bottom:auto;right:9px;max-width:70%;font-size:10px;line-height:1.4;opacity:.88}
 #storageMenu{position:absolute;inset:12px;z-index:6;background:#102a2af5;border:1px solid #6d9d83;border-radius:14px;padding:12px;display:none;flex-direction:column;gap:8px;overflow:auto}
@@ -27,19 +27,19 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 .storageRow button{min-height:34px;padding:5px 9px;min-width:42px}
 #storageMenu .storageClose{width:100%}
 #hint{position:absolute;top:10px;right:10px;max-width:76%;background:#102a2aeF;border:1px solid #e5c779;border-radius:10px;padding:8px 11px;font-size:12px;line-height:1.5;color:#fff1c8;pointer-events:none;z-index:3;box-shadow:0 3px 12px #0006}
-#bottom{display:grid;grid-template-columns:1fr 1.15fr;gap:8px}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:9px}
+#bottom{display:flex;gap:6px;align-items:center;justify-content:space-around;min-height:54px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:6px}
 .paneltitle{font-size:11px;color:var(--muted);margin-bottom:7px}
 #inventory{display:flex;gap:6px;flex-wrap:wrap;font-size:12px}
 .item{background:#102a2a;border-radius:8px;padding:6px 8px;color:#f1e6c8}
 .actions{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
 button{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none; -webkit-tap-highlight-color:transparent;border:1px solid #537d69;background:#244c42;color:#fff;border-radius:10px;padding:10px 5px;font:600 12px system-ui;min-height:40px;touch-action:manipulation}
 button:active{background:#3e725b;transform:scale(.98)}button:disabled{opacity:.35}
-#controls{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:112px}
-#pad{direction:ltr;width:128px;height:108px;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);gap:3px}
+#controls{display:none}
+#pad{display:none}
 #pad button{padding:0;font-size:18px;min-height:0;background:#193b38dd;touch-action:none;}
 #pad .empty{visibility:hidden}
-#rightControls{display:flex;gap:7px;align-items:center}
+#rightControls{display:none}
 #rightControls button{width:76px;height:64px;font-size:11px}
 #restart{background:#47372e;border-color:#7e6650}
 #buildMenu{position:absolute;inset:12px;z-index:5;background:#102a2af2;border:1px solid #6d9d83;border-radius:14px;padding:12px;display:none;flex-direction:column;gap:9px;overflow:auto}
@@ -54,7 +54,25 @@ button:active{background:#3e725b;transform:scale(.98)}button:disabled{opacity:.3
 #buildMenu .selected{border-color:#e5c779;background:#45634d}
 #buildMenu small{color:#b6cbbd;font-weight:400}
 #placeHint{font-size:11px;color:#e5c779;text-align:center}
-@media(min-width:700px){#app{max-width:760px;margin:auto;width:100%}#world{min-height:300px}#controls{min-height:125px}}
+
+#toolbar{display:flex;gap:7px;align-items:center;justify-content:space-between}
+#toolbar button{flex:1;min-height:46px;padding:5px 3px;font-size:11px}
+#toolbar .toolIcon{display:block;font-size:19px;margin-bottom:1px}
+#joystick{position:absolute;right:14px;bottom:14px;width:116px;height:116px;border-radius:50%;z-index:8;background:#102a2a66;border:2px solid #e8e2c277;touch-action:none;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(2px)}
+#joyKnob{width:48px;height:48px;border-radius:50%;background:#d8c49add;border:2px solid #fff3;box-shadow:0 2px 9px #0006;pointer-events:none}
+#quickActions{position:absolute;left:12px;bottom:14px;z-index:8;display:flex;flex-direction:column;gap:6px;max-width:48%}
+#quickActions button{min-width:116px;background:#193b38ed;border-color:#e5c779aa;box-shadow:0 2px 8px #0005}
+#inventoryDrawer{position:absolute;top:10px;left:10px;bottom:10px;width:min(290px,78%);z-index:10;background:#102a2af5;border:1px solid #6d9d83;border-radius:14px;padding:12px;display:none;flex-direction:column;gap:10px;overflow:auto;box-shadow:0 8px 24px #0008}
+#inventoryDrawer.open{display:flex}
+#inventoryDrawer .drawerHead{display:flex;justify-content:space-between;align-items:center}
+#inventoryDrawer #inventory{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+#inventoryDrawer .item{display:block}
+#capacityTrack{height:7px;background:#071b19;border-radius:8px;overflow:hidden}
+#capacityFill{height:100%;width:0;background:#e5c779}
+#bottom .toolbarBtn{background:#193b38;border-color:#537d69}
+#toast{font-size:10px}
+@media(min-width:700px){#app{max-width:900px;margin:auto;width:100%}#world{min-height:360px}}
+
 </style>
 </head>
 <body>
@@ -65,7 +83,10 @@ button:active{background:#3e725b;transform:scale(.98)}button:disabled{opacity:.3
  <div class="stat"><div class="statline"><span>آب</span><b id="waterN">100</b></div><div class="track"><div id="water" class="fill" style="background:#79c8df"></div></div></div>
  <div class="stat"><div class="statline"><span>غذا</span><b id="foodN">100</b></div><div class="track"><div id="food" class="fill" style="background:#e5c779"></div></div></div>
 </section>
-<main id="world"><canvas id="game"></canvas><div id="hint">با کلیدهای پایین حرکت کن؛ نزدیک منابع، «برداشت منابع» را بزن.</div>
+<main id="world"><canvas id="game"></canvas><div id="hint">جوی‌استیک سمت راست را بکش تا حرکت کنی؛ اقدامات مرتبط با محیط در سمت چپ ظاهر می‌شوند.</div>
+ <div id="inventoryDrawer"><div class="drawerHead"><strong>کوله‌پشتی</strong><button id="closeInventory" style="min-height:32px;padding:4px 10px">بستن</button></div><div id="capacityText" class="sub">وزن: ۰ از ۳۰</div><div id="capacityTrack"><div id="capacityFill"></div></div><div id="inventory"></div><div class="sub">برای استفاده از منابع انبار، ابتدا آن‌ها را به کوله منتقل کن.</div></div>
+ <div id="quickActions"><button id="contextAction" style="display:none">برداشت منابع</button><button id="contextDrink" style="display:none">نوشیدن آب</button><button id="contextEat" style="display:none">خوردن غذا</button></div>
+ <div id="joystick" aria-label="جوی‌استیک حرکت"><div id="joyKnob"></div></div>
  <div id="storageMenu"><strong>مدیریت انبار</strong><div id="storageRows"></div><small>با + یک واحد از کوله به انبار می‌رود؛ با − یک واحد به کوله برمی‌گردد.</small><button class="storageClose" id="closeStorage">بستن</button></div>
  <div id="buildMenu">
   <strong>ساخت‌وساز و ابزار</strong>
@@ -82,26 +103,17 @@ button:active{background:#3e725b;transform:scale(.98)}button:disabled{opacity:.3
 </main>
 <div id="toast" role="status" aria-live="polite"></div>
 <section id="bottom">
- <div class="panel"><div class="paneltitle">کوله‌پشتی</div><div id="inventory"><span class="item">🪵 چوب: 0</span><span class="item">🫐 توت: 0</span><span class="item">🥥 نارگیل: 0</span></div></div>
- <div class="panel"><div class="paneltitle">اقدامات</div><div class="actions">
-  <button id="gather">برداشت منابع</button><button id="drink">نوشیدن آب</button>
-  <button id="eat">خوردن غذا</button><button id="craft">ساخت‌وساز و ابزار</button><button id="storage" disabled>انبار</button>
- </div></div>
-</section>
-<section id="controls">
- <div id="pad" aria-label="کنترل حرکت">
-  <span class="empty"></span><button data-dir="up">▲</button><span class="empty"></span>
-  <button data-dir="left">◀</button><button data-dir="stop">●</button><button data-dir="right">▶</button>
-  <span class="empty"></span><button data-dir="down">▼</button><span class="empty"></span>
- </div>
- <div id="rightControls"><button id="restart">شروع دوباره</button></div>
+ <button class="toolbarBtn" id="inventoryToggle"><span class="toolIcon">🎒</span>کوله‌پشتی</button>
+ <button class="toolbarBtn" id="craft"><span class="toolIcon">🔨</span>ساخت‌وساز</button>
+ <button class="toolbarBtn" id="storage" disabled><span class="toolIcon">📦</span>انبار</button>
+ <button class="toolbarBtn" id="restart"><span class="toolIcon">↻</span>شروع دوباره</button>
 </section>
 </div>
 <script>
 (()=>{
 const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
 const $=id=>document.getElementById(id);
-let W=900,H=560,player,items,inv,stats,day,tick,move={x:0,y:0},structures,storage,selectedBuild=null,axe=false,ended,last=0,tutorialDismissed=false;
+let W=900,H=560,player,items,inv,stats,day,tick,move={x:0,y:0},structures,storage,selectedBuild=null,axe=false,ended,last=0,tutorialDismissed=false;const MAX_WEIGHT=30;const weights={wood:1,stone:2,berry:.25,coconut:1};
 const recipes={shelter:{wood:5,stone:0,label:'سرپناه'},campfire:{wood:3,stone:2,label:'آتشدان'},chest:{wood:6,stone:2,label:'انبار'},axe:{wood:3,stone:2,label:'تبر سنگی'}};
 const rand=(a,b)=>a+Math.random()*(b-a);
 function reset(){
@@ -145,9 +157,12 @@ function draw(){
  ctx.fillStyle='#344d43';ctx.beginPath();ctx.arc(player.x,player.y+5,10,0,7);ctx.fill();
  ctx.fillStyle='#f4e8c9';ctx.font='bold 14px system-ui';ctx.textAlign='center';ctx.fillText('تو',player.x,player.y-22);
 }
+function carriedWeight(){return Object.keys(weights).reduce((sum,k)=>sum+inv[k]*weights[k],0);}
+function updateContextActions(){const o=nearest();$('contextAction').style.display=o?'block':'none';$('contextAction').textContent=o?(o.type==='tree'?'🪵 برداشت چوب':o.type==='rock'?'🪨 برداشت سنگ':o.type==='berry'?'🫐 برداشت توت':'🥥 برداشت نارگیل'):'none';const byPond=Math.hypot(player.x-W*.19,player.y-H*.28)<100;$('contextDrink').style.display=byPond&&stats.water<99?'block':'none';$('contextEat').style.display=(inv.berry>0||inv.coconut>0)&&stats.food<99?'block':'none';}
 function updateUI(){
  for(const k of ['health','water','food']){$(k).style.width=Math.max(0,stats[k])+'%';$(k+'N').textContent=Math.round(stats[k]);}
  $('inventory').innerHTML='<span class="item">🪵 چوب: '+inv.wood+'</span><span class="item">🪨 سنگ: '+inv.stone+'</span><span class="item">🫐 توت: '+inv.berry+'</span><span class="item">🥥 نارگیل: '+inv.coconut+'</span><span class="item">🪓 تبر: '+(axe?'دارد':'ندارد')+'</span>';
+ const wt=carriedWeight();$('capacityText').textContent='وزن کوله: '+wt.toFixed(1)+' از '+MAX_WEIGHT;$('capacityFill').style.width=Math.min(100,wt/MAX_WEIGHT*100)+'%';
  $('clock').textContent='روز '+day+' · '+(tick%3===0?'صبح':tick%3===1?'ظهر':'شب');
  $('craft').disabled=ended;
  const chest=structures.find(s=>s.type==='chest'&&Math.hypot(s.x-player.x,s.y-player.y)<65);
@@ -174,14 +189,14 @@ function step(dt){
  if(!tutorialDismissed&&(move.x!==0||move.y!==0)){tutorialDismissed=true;$('hint').style.display='none';}
  player.x=Math.max(28,Math.min(W-28,player.x+move.x*dt*105));
  player.y=Math.max(28,Math.min(H-28,player.y+move.y*dt*105));
- updateUI();draw();
+ updateUI();updateContextActions();draw();
 }
 function nearest(){let best=null,dist=48;for(const o of items){if(o.taken)continue;let d=Math.hypot(o.x-player.x,o.y-player.y);if(d<dist){best=o;dist=d;}}return best;}
 function canAfford(type){const r=recipes[type];return !!r&&inv.wood>=r.wood&&inv.stone>=r.stone;}
 const resourceNames={wood:'🪵 چوب',stone:'🪨 سنگ',berry:'🫐 توت',coconut:'🥥 نارگیل'};
 function renderStorage(){
  $('storageRows').innerHTML=Object.keys(resourceNames).map(k=>'<div class="storageRow"><span>'+resourceNames[k]+'</span><span class="amount">کوله '+inv[k]+' | انبار '+storage[k]+'</span><span><button data-store="'+k+'" data-delta="-1" '+(storage[k]<1?'disabled':'')+'>−</button><button data-store="'+k+'" data-delta="1" '+(inv[k]<1?'disabled':'')+'>+</button></span></div>').join('');
- $('storageRows').querySelectorAll('[data-store]').forEach(b=>b.onclick=()=>{const k=b.dataset.store,d=Number(b.dataset.delta);if(d>0&&inv[k]>0){inv[k]--;storage[k]++;}else if(d<0&&storage[k]>0){storage[k]--;inv[k]++;}renderStorage();updateUI();});
+ $('storageRows').querySelectorAll('[data-store]').forEach(b=>b.onclick=()=>{const k=b.dataset.store,d=Number(b.dataset.delta);if(d>0&&inv[k]>0){inv[k]--;storage[k]++;}else if(d<0&&storage[k]>0){if(carriedWeight()+weights[k]>MAX_WEIGHT){toast('کوله‌پشتی به ظرفیت نهایی رسیده است.','error');return;}storage[k]--;inv[k]++;}renderStorage();updateUI();});
 }
 function selectRecipe(type){
  if(type==='axe'){
@@ -202,9 +217,9 @@ function placeStructure(){
  structures.push({type:selectedBuild,x:player.x,y:player.y});
  toast(r.label+' ساخته و در همین محل مستقر شد.');selectedBuild=null;$('buildMenu').classList.remove('open');updateUI();draw();
 }
-$('gather').onclick=()=>{if(ended)return;const o=nearest();if(!o){toast('به منبع نزدیک شو تا برداشت کنی.');return;}o.taken=true;if(o.type==='tree')inv.wood+=axe?3:2;else if(o.type==='rock')inv.stone+=1;else if(o.type==='berry')inv.berry+=2;else inv.coconut+=1;toast(o.type==='rock'?'سنگ جمع‌آوری شد.':'منبع جمع‌آوری شد.');updateUI();draw();};
-$('drink').onclick=()=>{if(ended)return;if(Math.hypot(player.x-W*.19,player.y-H*.28)<100){stats.water=Math.min(100,stats.water+38);toast('آب نوشیدی.');}else toast('برای نوشیدن باید کنار برکه باشی.');updateUI();};
-$('eat').onclick=()=>{if(ended)return;if(inv.berry>0){inv.berry--;stats.food=Math.min(100,stats.food+24);toast('توت خوردی.');}else if(inv.coconut>0){inv.coconut--;stats.food=Math.min(100,stats.food+18);stats.water=Math.min(100,stats.water+8);toast('نارگیل خوردی.');}else toast('غذایی در کوله‌پشتی نداری.');updateUI();};
+$('gather').onclick=()=>{if(ended)return;const o=nearest();if(!o){toast('به منبع نزدیک شو تا برداشت کنی.');return;}const gain=o.type==='tree'?{wood:axe?3:2}:o.type==='rock'?{stone:1}:o.type==='berry'?{berry:2}:{coconut:1};const k=Object.keys(gain)[0],added=gain[k]*weights[k];if(carriedWeight()+added>MAX_WEIGHT){toast('کوله‌پشتی پر است. ابتدا منابع را به انبار منتقل کن.','error');return;}o.taken=true;inv[k]+=gain[k];toast('منبع جمع‌آوری شد.');updateUI();draw();};
+$('drink').onclick=()=>{if(ended)return;if(Math.hypot(player.x-W*.19,player.y-H*.28)<100){stats.water=Math.min(100,stats.water+38);toast('آب نوشیدی.');}else toast('برای نوشیدن باید کنار برکه باشی.');updateUI();updateContextActions();};
+$('eat').onclick=()=>{if(ended)return;if(inv.berry>0){inv.berry--;stats.food=Math.min(100,stats.food+24);toast('توت خوردی.');}else if(inv.coconut>0){inv.coconut--;stats.food=Math.min(100,stats.food+18);stats.water=Math.min(100,stats.water+8);toast('نارگیل خوردی.');}else toast('غذایی در کوله‌پشتی نداری.');updateUI();updateContextActions();};
 $('craft').onclick=()=>{if(ended)return;$('buildMenu').classList.add('open');};
 document.querySelectorAll('[data-recipe]').forEach(b=>b.onclick=()=>selectRecipe(b.dataset.recipe));
 $('placeBuild').onclick=placeStructure;
@@ -213,7 +228,14 @@ $('abortPlacement').onclick=()=>{selectedBuild=null;updateUI();draw();};
 $('storage').onclick=()=>{const chest=structures.find(s=>s.type==='chest'&&Math.hypot(s.x-player.x,s.y-player.y)<65);if(!chest)return;renderStorage();$('storageMenu').classList.add('open');};
 $('closeStorage').onclick=()=>{$('storageMenu').classList.remove('open');};
 $('restart').onclick=reset;
-document.querySelectorAll('[data-dir]').forEach(b=>{const dir=b.dataset.dir;const set=on=>{if(dir==='stop'){if(on)move={x:0,y:0};return;}const v={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]}[dir];if(on)move={x:v[0],y:v[1]};else if(move.x===v[0]&&move.y===v[1])move={x:0,y:0};};b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);set(true)});b.addEventListener('pointerup',()=>set(false));b.addEventListener('pointercancel',()=>set(false));b.addEventListener('lostpointercapture',()=>set(false));});
+$('contextAction').onclick=()=>$('gather').click();$('contextDrink').onclick=()=>$('drink').click();$('contextEat').onclick=()=>$('eat').click();
+$('inventoryToggle').onclick=()=>$('inventoryDrawer').classList.add('open');$('closeInventory').onclick=()=>$('inventoryDrawer').classList.remove('open');
+const joy=$('joystick'),knob=$('joyKnob');let joyPointer=null;
+function joyMove(e){const r=joy.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,dx=e.clientX-cx,dy=e.clientY-cy,max=34,len=Math.hypot(dx,dy),scale=len>max?max/len:1;knob.style.transform='translate('+dx*scale+'px,'+dy*scale+'px)';const nx=dx/max,ny=dy/max,mag=Math.min(1,Math.hypot(nx,ny));if(mag<.12)move={x:0,y:0};else{const n=Math.hypot(nx,ny);move={x:nx/n*mag,y:ny/n*mag};}}
+joy.addEventListener('pointerdown',e=>{e.preventDefault();joyPointer=e.pointerId;joy.setPointerCapture(e.pointerId);joyMove(e);if(!tutorialDismissed){tutorialDismissed=true;$('hint').style.display='none';}});
+joy.addEventListener('pointermove',e=>{if(e.pointerId===joyPointer){e.preventDefault();joyMove(e);}});
+function joyEnd(e){if(e.pointerId!==joyPointer)return;joyPointer=null;move={x:0,y:0};knob.style.transform='translate(0,0)';}
+joy.addEventListener('pointerup',joyEnd);joy.addEventListener('pointercancel',joyEnd);joy.addEventListener('lostpointercapture',joyEnd);
 let lastTime=0;function loop(t){const dt=Math.min((t-lastTime)/1000||0,.05);lastTime=t;if(dt>0)step(dt);requestAnimationFrame(loop);}
 window.addEventListener('resize',resize);
 reset();resize();requestAnimationFrame(loop);
