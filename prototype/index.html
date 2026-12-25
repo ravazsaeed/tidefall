@@ -169,7 +169,7 @@ function selectRecipe(type){
  if(type==='axe'){
   if(axe){toast('تبر سنگی را از قبل داری.');return;}
   if(!canAfford(type)){toast('چوب یا سنگ کافی نداری.');return;}
-  inv.wood-=recipes.axe.wood;inv.stone-=recipes.axe.stone;axe=true;selectedBuild=null;toast('تبر سنگی ساخته شد؛ برداشت چوب سریع‌تر می‌شود.');updateUI();return;
+  inv.wood-=recipes.axe.wood;inv.stone-=recipes.axe.stone;axe=true;selectedBuild=null;$('buildMenu').classList.remove('open');toast('تبر سنگی ساخته شد؛ برداشت چوب سریع‌تر می‌شود.');updateUI();return;
  }
  if(!canAfford(type)){toast('منابع کافی نداری.');return;}
  selectedBuild=type;$('buildMenu').classList.remove('open');updateUI();
