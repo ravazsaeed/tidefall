@@ -39,6 +39,9 @@ button:active{background:#3e725b;transform:scale(.98)}button:disabled{opacity:.3
 #buildMenu .recipeGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
 #buildMenu button{min-height:42px}
 #buildMenu .menuActions{display:flex;gap:7px}
+#placementControls{position:absolute;left:10px;bottom:48px;z-index:4;display:none;gap:7px}
+#placementControls button{min-width:112px;background:#244c42dd}
+#placementControls.show{display:flex}
 #buildMenu .menuActions button{flex:1}
 #buildMenu .selected{border-color:#e5c779;background:#45634d}
 #buildMenu small{color:#b6cbbd;font-weight:400}
@@ -64,8 +67,9 @@ button:active{background:#3e725b;transform:scale(.98)}button:disabled{opacity:.3
    <button data-recipe="axe">🪓 تبر سنگی <small>۳ چوب + ۲ سنگ</small></button>
   </div>
   <div id="placeHint">یک سازه انتخاب کن؛ سپس در محل مناسب قرار بده.</div>
-  <div class="menuActions"><button id="placeBuild" disabled>قرار دادن سازه</button><button id="cancelBuild">بستن</button></div>
+  <div class="menuActions"><button id="cancelBuild">بستن</button></div>
  </div>
+ <div id="placementControls"><button id="placeBuild" disabled>قرار دادن سازه</button><button id="abortPlacement">لغو</button></div>
 </main>
 <section id="bottom">
  <div class="panel"><div class="paneltitle">کوله‌پشتی</div><div id="inventory"><span class="item">🪵 چوب: 0</span><span class="item">🫐 توت: 0</span><span class="item">🥥 نارگیل: 0</span></div></div>
@@ -139,6 +143,7 @@ function updateUI(){
  const chest=structures.find(s=>s.type==='chest'&&Math.hypot(s.x-player.x,s.y-player.y)<65);
  $('storage').disabled=!chest||ended;
  $('placeBuild').disabled=!selectedBuild||selectedBuild==='axe'||!canAfford(selectedBuild)||ended;
+ $('placementControls').classList.toggle('show',!!selectedBuild&&selectedBuild!=='axe');
  document.querySelectorAll('[data-recipe]').forEach(b=>b.classList.toggle('selected',b.dataset.recipe===selectedBuild));
  if(selectedBuild&&selectedBuild!=='axe')$('placeHint').textContent='محل مناسب را با حرکت انتخاب کن، سپس «قرار دادن سازه» را بزن.';
  else if(selectedBuild==='axe')$('placeHint').textContent='تبر سنگی با موفقیت ساخته شد.';
@@ -167,7 +172,7 @@ function selectRecipe(type){
   inv.wood-=recipes.axe.wood;inv.stone-=recipes.axe.stone;axe=true;selectedBuild=null;toast('تبر سنگی ساخته شد؛ برداشت چوب سریع‌تر می‌شود.');updateUI();return;
  }
  if(!canAfford(type)){toast('منابع کافی نداری.');return;}
- selectedBuild=type;$('buildMenu').classList.add('open');updateUI();
+ selectedBuild=type;$('buildMenu').classList.remove('open');updateUI();
 }
 function placeStructure(){
  if(!selectedBuild||selectedBuild==='axe'||!canAfford(selectedBuild))return;
@@ -186,6 +191,7 @@ $('craft').onclick=()=>{if(ended)return;$('buildMenu').classList.add('open');};
 document.querySelectorAll('[data-recipe]').forEach(b=>b.onclick=()=>selectRecipe(b.dataset.recipe));
 $('placeBuild').onclick=placeStructure;
 $('cancelBuild').onclick=()=>{$('buildMenu').classList.remove('open');selectedBuild=null;updateUI();draw();};
+$('abortPlacement').onclick=()=>{selectedBuild=null;updateUI();draw();};
 $('storage').onclick=()=>{const chest=structures.find(s=>s.type==='chest'&&Math.hypot(s.x-player.x,s.y-player.y)<65);if(!chest)return;let moved=false;for(const k of Object.keys(inv)){if(inv[k]>0){storage[k]+=inv[k];inv[k]=0;moved=true;}}if(moved){toast('همه منابع کوله به انبار منتقل شد.');}else{for(const k of Object.keys(storage)){inv[k]+=storage[k];storage[k]=0;}toast('منابع انبار به کوله منتقل شد.');}updateUI();};
 $('restart').onclick=reset;
 document.querySelectorAll('[data-dir]').forEach(b=>{const dir=b.dataset.dir;const set=on=>{if(dir==='stop'){if(on)move={x:0,y:0};return;}const v={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]}[dir];if(on)move={x:v[0],y:v[1]};else if(move.x===v[0]&&move.y===v[1])move={x:0,y:0};};b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);set(true)});b.addEventListener('pointerup',()=>set(false));b.addEventListener('pointercancel',()=>set(false));b.addEventListener('lostpointercapture',()=>set(false));});
