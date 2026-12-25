@@ -17,8 +17,8 @@ header{display:flex;align-items:center;justify-content:space-between;min-height:
 .track{height:6px;background:#0d2222;border-radius:8px;overflow:hidden}.fill{height:100%;width:100%;border-radius:8px;transition:width .2s}
 #world{position:relative;flex:1;min-height:180px;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#5d9b78}
 canvas{display:block;width:100%;height:100%;touch-action:none}
-#toast{position:absolute;z-index:10;left:50%;bottom:12px;top:auto;transform:translateX(-50%);width:min(92%,440px);background:#102a2af5;border:2px solid #e5c779;border-radius:12px;padding:11px 14px;font-size:13px;line-height:1.55;text-align:center;white-space:normal;overflow-wrap:anywhere;pointer-events:none;opacity:0;transition:opacity .2s;box-shadow:0 5px 18px #0007}
-#toast.error{border-color:#e78b70;background:#3a2422f5;color:#fff}
+#toast{position:absolute;z-index:20;left:50%;top:14px;bottom:auto;transform:translateX(-50%);width:min(92%,440px);background:#102a2af5;border:2px solid #e5c779;border-radius:12px;padding:12px 15px;font-size:14px;font-weight:700;line-height:1.6;text-align:center;white-space:normal;overflow-wrap:anywhere;pointer-events:none;opacity:0;transition:opacity .2s;box-shadow:0 6px 24px #000b}
+#toast.error{border:3px solid #ff765e;background:#541f1bf7;color:#fff;box-shadow:0 0 0 3px #160b0acc,0 8px 28px #000d}
 #hint{top:9px;bottom:auto;right:9px;max-width:70%;font-size:10px;line-height:1.4;opacity:.88}
 #storageMenu{position:absolute;inset:12px;z-index:6;background:#102a2af5;border:1px solid #6d9d83;border-radius:14px;padding:12px;display:none;flex-direction:column;gap:8px;overflow:auto}
 #storageMenu.open{display:flex}
@@ -26,7 +26,7 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 .storageRow .amount{color:#e5c779;white-space:nowrap}
 .storageRow button{min-height:34px;padding:5px 9px;min-width:42px}
 #storageMenu .storageClose{width:100%}
-#hint{position:absolute;bottom:9px;right:9px;background:#102a2acc;border-radius:9px;padding:6px 9px;font-size:11px;color:#e8e1c8;pointer-events:none}
+#hint{position:absolute;top:10px;right:10px;max-width:76%;background:#102a2aeF;border:1px solid #e5c779;border-radius:10px;padding:8px 11px;font-size:12px;line-height:1.5;color:#fff1c8;pointer-events:none;z-index:3;box-shadow:0 3px 12px #0006}
 #bottom{display:grid;grid-template-columns:1fr 1.15fr;gap:8px}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:9px}
 .paneltitle{font-size:11px;color:var(--muted);margin-bottom:7px}
@@ -100,18 +100,18 @@ button:active{background:#3e725b;transform:scale(.98)}button:disabled{opacity:.3
 (()=>{
 const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
 const $=id=>document.getElementById(id);
-let W=900,H=560,player,items,inv,stats,day,tick,move={x:0,y:0},structures,storage,selectedBuild=null,axe=false,ended,last=0;
+let W=900,H=560,player,items,inv,stats,day,tick,move={x:0,y:0},structures,storage,selectedBuild=null,axe=false,ended,last=0,tutorialDismissed=false;
 const recipes={shelter:{wood:5,stone:0,label:'سرپناه'},campfire:{wood:3,stone:2,label:'آتشدان'},chest:{wood:6,stone:2,label:'انبار'},axe:{wood:3,stone:2,label:'تبر سنگی'}};
 const rand=(a,b)=>a+Math.random()*(b-a);
 function reset(){
- player={x:W*.5,y:H*.53,r:13};inv={wood:0,stone:0,berry:0,coconut:0};storage={wood:0,stone:0,berry:0,coconut:0};structures=[];axe=false;selectedBuild=null;stats={health:100,water:100,food:100};day=1;tick=0;ended=false;move={x:0,y:0};$('buildMenu').classList.remove('open');
+ player={x:W*.5,y:H*.53,r:13};inv={wood:0,stone:0,berry:0,coconut:0};storage={wood:0,stone:0,berry:0,coconut:0};structures=[];axe=false;selectedBuild=null;stats={health:100,water:100,food:100};day=1;tick=0;ended=false;move={x:0,y:0};tutorialDismissed=false;$('hint').style.display='block';$('buildMenu').classList.remove('open');
  items=[];
  for(let i=0;i<32;i++){let t=['tree','berry','palm','rock'][i%4];items.push({x:rand(45,W-45),y:rand(45,H-45),type:t,r:t==='tree'?19:14,taken:false});}
- toast('به جزیره خوش آمدی. منابع اطرافت را پیدا کن.');
+ toast('به جزیره خوش آمدی. راهنما پس از اولین حرکت ناپدید می‌شود.');
  draw();
 }
 function resize(){const r=canvas.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);canvas.width=Math.floor(r.width*d);canvas.height=Math.floor(r.height*d);ctx.setTransform(canvas.width/W,0,0,canvas.height/H,0,0);draw();}
-function toast(s,kind='info'){const el=$('toast');el.textContent=s;el.classList.toggle('error',kind==='error');el.style.opacity=1;clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.style.opacity=0,3600);}
+function toast(s,kind='info'){const el=$('toast');el.textContent=s;el.classList.toggle('error',kind==='error');el.style.opacity=1;clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.style.opacity=0,kind==='error'?6500:3200);}
 function draw(){
  ctx.clearRect(0,0,W,H);
  // island ground
@@ -162,13 +162,15 @@ function updateUI(){
 function step(dt){
  if(ended)return;
  tick+=dt;
- stats.water=Math.max(0,stats.water-dt*.10);stats.food=Math.max(0,stats.food-dt*.055);
- if(stats.water<=0||stats.food<=0)stats.health=Math.max(0,stats.health-dt*.6);
+ // Slower, more forgiving survival drain: full water lasts about 67 minutes, food about 93 minutes.
+ stats.water=Math.max(0,stats.water-dt*.025);stats.food=Math.max(0,stats.food-dt*.018);
+ if(stats.water<=0||stats.food<=0)stats.health=Math.max(0,stats.health-dt*.18);
  const sheltered=structures.some(s=>s.type==='shelter'&&Math.hypot(s.x-player.x,s.y-player.y)<75);
  const nearFire=structures.some(s=>s.type==='campfire'&&Math.hypot(s.x-player.x,s.y-player.y)<70);
  if(sheltered||nearFire)stats.health=Math.min(100,stats.health+dt*(nearFire?.35:.12));
  if(stats.health<=0){ended=true;toast('از پا افتادی. بازی را دوباره شروع کن.');}
  if(tick>90){tick=0;day++;}
+ if(!tutorialDismissed&&(move.x!==0||move.y!==0)){tutorialDismissed=true;$('hint').style.display='none';}
  player.x=Math.max(28,Math.min(W-28,player.x+move.x*dt*105));
  player.y=Math.max(28,Math.min(H-28,player.y+move.y*dt*105));
  updateUI();draw();
@@ -183,10 +185,10 @@ function renderStorage(){
 function selectRecipe(type){
  if(type==='axe'){
   if(axe){toast('تبر سنگی را از قبل داری.');return;}
-  if(!canAfford(type)){toast(type==='axe'?'مواد اولیه کافی نیست. برای تبر سنگی به ۳ چوب و ۲ سنگ نیاز داری.':'مواد اولیه کافی نیست؛ مقدار موردنیاز در فهرست ساخت نوشته شده است.','error');return;}
+  if(!canAfford(type)){const r=recipes[type];toast('مواد اولیه کافی نیست. نیاز ساخت تبر سنگی: ۳ چوب و ۲ سنگ. موجودی کوله: '+inv.wood+' چوب و '+inv.stone+' سنگ. منابع داخل انبار قابل استفاده نیستند؛ ابتدا آن‌ها را به کوله منتقل کن.','error');return;}
   inv.wood-=recipes.axe.wood;inv.stone-=recipes.axe.stone;axe=true;selectedBuild=null;$('buildMenu').classList.remove('open');toast('تبر سنگی ساخته شد؛ برداشت چوب سریع‌تر می‌شود.');updateUI();return;
  }
- if(!canAfford(type)){toast('منابع کافی نداری.');return;}
+ if(!canAfford(type)){const r=recipes[type];toast('مواد اولیه کافی نیست. برای '+r.label+' نیاز داری: '+r.wood+' چوب و '+r.stone+' سنگ. موجودی کوله: '+inv.wood+' چوب و '+inv.stone+' سنگ. اگر منابع در انبارند، آن‌ها را به کوله منتقل کن.','error');return;}
  selectedBuild=type;$('buildMenu').classList.remove('open');updateUI();
 }
 function placeStructure(){
