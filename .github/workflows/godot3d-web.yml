@@ -1,0 +1,95 @@
+name: Godot 3D Web build
+
+on:
+  push:
+    branches:
+      - "design/**"
+    paths:
+      - "godot3d/**"
+      - ".github/workflows/godot3d-web.yml"
+  pull_request:
+    paths:
+      - "godot3d/**"
+      - ".github/workflows/godot3d-web.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: tidefall-godot3d-web-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-web:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Download Godot 4.8 stable
+        shell: bash
+        run: |
+          curl -L --fail --retry 3 \
+            -o godot.zip \
+            https://github.com/godotengine/godot/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip
+          unzip -q godot.zip
+          chmod +x Godot_v4.8-stable_linux.x86_64
+
+      - name: Install Godot 4.8 export templates
+        shell: bash
+        run: |
+          curl -L --fail --retry 3 \
+            -o templates.tpz \
+            https://github.com/godotengine/godot/releases/download/4.8-stable/Godot_v4.8-stable_export_templates.tpz
+          mkdir -p "$HOME/.local/share/godot/export_templates/4.8.stable"
+          unzip -q templates.tpz -d templates
+          cp -a templates/templates/. "$HOME/.local/share/godot/export_templates/4.8.stable/"
+
+      - name: Import project
+        run: ./Godot_v4.8-stable_linux.x86_64 --headless --editor --path godot3d --quit
+
+      - name: Export Web build
+        shell: bash
+        run: |
+          mkdir -p godot3d/build/web
+          ./Godot_v4.8-stable_linux.x86_64 --headless --path godot3d \
+            --export-release "Web" build/web/index.html
+          test -s godot3d/build/web/index.html
+          find godot3d/build/web -maxdepth 1 -type f -printf '%f %s bytes\\n'
+
+      - name: Upload Web build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: tidefall-godot3d-web
+          path: godot3d/build/web/
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Publish Web assets to isolated preview branch
+        shell: bash
+        run: |
+          git worktree add --detach /tmp/tidefall-web-dist HEAD
+          git -C /tmp/tidefall-web-dist rm -rf -- .
+          cp -a godot3d/build/web/. /tmp/tidefall-web-dist/
+          gzip -9 -c /tmp/tidefall-web-dist/index.wasm > /tmp/tidefall-web-dist/index.wasm.gz
+          rm /tmp/tidefall-web-dist/index.wasm
+          cd /tmp/tidefall-web-dist
+          git switch --orphan godot3d-web-dist
+          git add -A
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "Publish Godot Web preview assets"
+          git push --force origin HEAD:refs/heads/godot3d-web-dist
+
+      - name: Deploy preview to Cloudflare Pages
+        if: github.event_name != 'pull_request'
+        shell: bash
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+            echo "CLOUDFLARE_API_TOKEN is not configured; build artifact is available for manual deployment."
+            exit 0
+          fi
+          npx --yes wrangler@4 pages deploy godot3d/build/web \
+            --project-name=tidefall-prototype \
+            --branch=godot3d-preview

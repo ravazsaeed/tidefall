@@ -1,41 +1,37 @@
-# TIDEFALL 3D — Godot project
+# TIDEFALL
 
-Engine baseline: **Godot 4.8 stable**, GDScript, Compatibility renderer.
+> Working title. The final game name is not yet locked.
 
-This directory is intentionally separate from `prototype/`. Do not move, rename, or overwrite the existing 2D prototype.
+TIDEFALL is a third-person, open-world survival game built around three equally important pillars: survival, civilization and social life, and exploration and adventure.
 
-## Current implementation
+## Target platforms
+- Web (first validation target)
+- Android
+- iOS
 
-- Godot project configuration and a minimal 3D test scene.
-- CharacterBody3D placeholder with camera-relative movement.
-- Third-person camera using a SpringArm3D positioned behind the player, with horizontal orbit and vertical pitch limits.
-- Floating left-side touch joystick that appears at the touch point.
-- Right-side touch drag for camera rotation.
-- Right mouse drag for desktop camera testing and keyboard movement via the default UI directional actions.
+## Product direction
+A persistent shared world connected across multiple regional servers. Players can survive independently, build settlements, specialize in professions, trade through player-driven supply chains, explore distant islands, and cooperate or compete under region-specific PvP rules.
 
-The current scene still uses a flat test plane and capsule placeholder. It is an early control prototype, not a complete or visually representative game build.
+The design prioritizes long-term player agency, a living world, meaningful cooperation, and fair monetization without pay-to-win advantages.
 
-## Not implemented yet
+## Project status
+**3D pre-production / vertical-slice preparation.** The repository contains the design baseline and a temporary 2D browser prototype. The 3D game is planned as a separate Godot 4.8 project; no playable 3D build or production multiplayer backend is claimed to exist yet.
 
-- Finished island terrain, coastline, vegetation, water, or final character assets.
-- Jumping, swimming, animation, interaction, gathering, inventory, survival, crafting, building, or save/load.
-- Web export, automated build workflow, and mobile-device verification.
+The existing 2D prototype is preserved and must not be overwritten during 3D development.
 
-## Next increments
+## Core documents
+- [Game Design Document](docs/GAME_DESIGN_DOCUMENT.md)
+- [Development Roadmap](docs/ROADMAP.md)
+- [Technical Architecture](docs/ARCHITECTURE.md)
 
-1. Open and run the project in Godot 4.8; resolve any parser or scene errors.
-2. Test movement, joystick tracking, camera drag, simultaneous two-finger input, and viewport resizing on real mobile browsers.
-3. Replace the flat ground with a small island blockout.
-4. Add interaction and the first resource-gathering loop.
-5. Add minimal inventory, survival needs, shelter crafting/building, and local save/load.
+## Approved execution principles
+1. Build a small, testable 3D vertical slice before expanding the world.
+2. Keep the 3D Godot project separate from the 2D prototype.
+3. Keep approved product decisions distinct from proposals and unresolved choices.
+4. Validate real mobile-device performance, browser compatibility, networking, economy balance, and operating costs before scaling.
+5. Protect offline players from direct attacks and total destruction of their assets.
+6. Keep monetization non-pay-to-win.
+7. Prefer free tools and services while the project budget is zero.
 
-## Web target
-
-The first target is a single-threaded Web export using the Compatibility renderer. Actual Safari and Android Chrome behavior must be tested on devices; a successful automated build is not a substitute for device validation. The exported page may also need browser-level touch handling configuration to prevent page scrolling.
-
-## Development constraint
-
-The project is being developed from mobile devices with a zero-cost budget. Prefer built-in Godot features and free assets/tools. Do not add paid dependencies or large asset packs without prior approval.
-
-
-Web preview assets are published by GitHub Actions to the isolated `godot3d-web-dist` branch for the Cloudflare preview worker.
+## Repository
+Owned by [ravazsaeed](https://github.com/ravazsaeed).

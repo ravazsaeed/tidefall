@@ -1,0 +1,17 @@
+{
+  "name": "tidefall-game-server",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Local-first authoritative backend scaffold for the TIDEFALL prototype",
+  "type": "module",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "start": "node --experimental-sqlite src/server.js",
+    "test": "node --experimental-sqlite --test"
+  },
+  "dependencies": {
+    "ws": "8.23.4"
+  }
+}
