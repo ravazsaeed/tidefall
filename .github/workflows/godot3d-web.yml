@@ -63,7 +63,7 @@ jobs:
         run: |
           npm init -y
           npm install --no-audit --no-fund playwright
-          npx playwright install --with-deps chromium
+          npx playwright install chromium
 
       - name: Run Godot Web browser smoke test
         run: node godot3d/tests/web-smoke.mjs
