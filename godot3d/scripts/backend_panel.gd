@@ -9,12 +9,13 @@ var _login_button: Button
 var _register_button: Button
 
 func _ready() -> void:
-	mouse_filter = Control.MOUSE_FILTER_STOP
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_build_ui()
 	backend.response_received.connect(_on_backend_response)
 
 func _build_ui() -> void:
 	var panel := PanelContainer.new()
+	panel.mouse_filter = Control.MOUSE_FILTER_STOP
 	panel.position = Vector2(12, 12)
 	panel.size = Vector2(minf(get_viewport_rect().size.x - 24.0, 360.0), 218.0)
 	add_child(panel)
