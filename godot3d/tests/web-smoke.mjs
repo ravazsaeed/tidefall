@@ -19,7 +19,8 @@ const mime = {
 
 const server = createServer(async (req, res) => {
   try {
-    const pathname = decodeURIComponent(new URL(req.url, 'http://127.0.0.1').pathname);
+    let pathname = decodeURIComponent(new URL(req.url, 'http://127.0.0.1').pathname);
+    if (pathname === '/') pathname = '/index.html';
     const file = resolve(root, '.' + pathname);
     if (file !== root && !file.startsWith(root + sep)) {
       res.writeHead(403).end('Forbidden');
@@ -66,11 +67,11 @@ try {
   page.on('requestfailed', (request) => errors.push('requestfailed: ' + request.url() + ' — ' + request.failure()?.errorText));
 
   await page.goto('http://127.0.0.1:4173/', { waitUntil: 'domcontentloaded', timeout: 30000 });
-  await page.waitForFunction(() => !document.getElementById('status'), { timeout: 120000 });
+  await page.waitForFunction(() => !document.getElementById('status'), null, { timeout: 120000 });
   await page.waitForFunction(() => {
     const canvas = document.querySelector('canvas');
     return !!canvas && canvas.width > 0 && canvas.height > 0;
-  }, { timeout: 20000 });
+  }, null, { timeout: 20000 });
   await page.waitForTimeout(3000);
 
   const result = await page.evaluate(() => {
