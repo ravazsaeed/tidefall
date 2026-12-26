@@ -21,7 +21,7 @@ func get_move_vector() -> Vector2:
 	return move_vector
 
 
-func _input(event: InputEvent) -> void:
+func _unhandled_input(event: InputEvent) -> void:
 	var view_width := get_viewport_rect().size.x
 
 	if event is InputEventScreenTouch:
