@@ -42,3 +42,8 @@ The project is developed from mobile devices with a zero-cost budget. Prefer bui
 ## Current milestone
 
 The first procedural island blockout is implemented in `scripts/world_generator.gd` and wired into `scenes/main.tscn`. CI import/export validation and real mobile-browser verification are tracked separately in `MILESTONE_01.md`.
+
+
+## Web smoke-test pipeline
+
+The CI installs the Playwright Chromium browser without re-running the Ubuntu system dependency installer. The browser smoke test checks desktop and mobile-sized WebGL startup and dispatches touch input events; it does not replace testing on a physical phone.
