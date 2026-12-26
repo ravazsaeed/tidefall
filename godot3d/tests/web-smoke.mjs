@@ -67,7 +67,7 @@ async function verifyGame(page, label) {
   page.on('requestfailed', (request) => errors.push(label + ' requestfailed: ' + request.url() + ' — ' + request.failure()?.errorText));
   await page.goto('http://127.0.0.1:4173/', { waitUntil: 'domcontentloaded', timeout: 30000 });
   try {
-    await page.waitForFunction(() => !document.getElementById('status'), null, { timeout: 30000 });
+    await page.waitForFunction(() => !document.getElementById('status'), null, { polling: 100, timeout: 30000 });
   } catch (error) {
     const diagnostic = await page.evaluate(() => ({
       title: document.title,
