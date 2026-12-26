@@ -60,20 +60,17 @@ const browser = await chromium.launch({
   ],
 });
 
-try {
-  const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
-  const errors = [];
-  page.on('pageerror', (error) => errors.push('pageerror: ' + error.message));
-  page.on('requestfailed', (request) => errors.push('requestfailed: ' + request.url() + ' — ' + request.failure()?.errorText));
-
+const errors = [];
+async function verifyGame(page, label) {
+  page.on('pageerror', (error) => errors.push(label + ' pageerror: ' + error.message));
+  page.on('requestfailed', (request) => errors.push(label + ' requestfailed: ' + request.url() + ' — ' + request.failure()?.errorText));
   await page.goto('http://127.0.0.1:4173/', { waitUntil: 'domcontentloaded', timeout: 30000 });
   await page.waitForFunction(() => !document.getElementById('status'), null, { timeout: 120000 });
   await page.waitForFunction(() => {
     const canvas = document.querySelector('canvas');
     return !!canvas && canvas.width > 0 && canvas.height > 0;
   }, null, { timeout: 20000 });
-  await page.waitForTimeout(3000);
-
+  await page.waitForTimeout(1500);
   const result = await page.evaluate(() => {
     const canvas = document.querySelector('canvas');
     let webgl = false;
@@ -81,21 +78,63 @@ try {
       webgl = !!(canvas.getContext('webgl2') || canvas.getContext('webgl'));
     } catch {}
     return {
-      canvasWidth: canvas?.width || 0,
-      canvasHeight: canvas?.height || 0,
+      viewport: { width: innerWidth, height: innerHeight },
+      canvas: { width: canvas?.width || 0, height: canvas?.height || 0 },
       webgl,
       loadingOverlayRemoved: !document.getElementById('status'),
     };
   });
-
-  console.log('TIDEFALL_WEB_SMOKE_RESULT', JSON.stringify(result));
-  if (!result.loadingOverlayRemoved || !result.webgl || result.canvasWidth === 0 || result.canvasHeight === 0) {
-    throw new Error('Godot Web runtime did not initialize correctly: ' + JSON.stringify(result));
+  console.log('TIDEFALL_' + label.toUpperCase() + '_RESULT', JSON.stringify(result));
+  if (!result.loadingOverlayRemoved || !result.webgl || result.canvas.width === 0 || result.canvas.height === 0) {
+    throw new Error(label + ' Godot Web runtime failed: ' + JSON.stringify(result));
   }
+  return result;
+}
+
+try {
+  const desktop = await browser.newPage({ viewport: { width: 1280, height: 720 } });
+  await verifyGame(desktop, 'desktop');
+
+  const mobile = await browser.newPage({
+    viewport: { width: 390, height: 844 },
+    deviceScaleFactor: 2,
+    isMobile: true,
+    hasTouch: true,
+  });
+  await verifyGame(mobile, 'mobile');
+
+  // Exercise the same two-finger touch zones used by the mobile joystick and camera.
+  const cdp = await mobile.context().newCDPSession(mobile);
+  await cdp.send('Input.dispatchTouchEvent', {
+    type: 'touchStart',
+    touchPoints: [{ x: 72, y: 650, id: 1 }],
+  });
+  await cdp.send('Input.dispatchTouchEvent', {
+    type: 'touchMove',
+    touchPoints: [{ x: 112, y: 650, id: 1 }],
+  });
+  await cdp.send('Input.dispatchTouchEvent', {
+    type: 'touchEnd',
+    touchPoints: [],
+  });
+  await cdp.send('Input.dispatchTouchEvent', {
+    type: 'touchStart',
+    touchPoints: [{ x: 320, y: 650, id: 2 }],
+  });
+  await cdp.send('Input.dispatchTouchEvent', {
+    type: 'touchMove',
+    touchPoints: [{ x: 350, y: 630, id: 2 }],
+  });
+  await cdp.send('Input.dispatchTouchEvent', {
+    type: 'touchEnd',
+    touchPoints: [],
+  });
+  await mobile.waitForTimeout(1000);
+
   if (errors.length) {
     throw new Error('Browser runtime errors:\n' + errors.join('\n'));
   }
-  console.log('TIDEFALL_WEB_SMOKE_PASS');
+  console.log('TIDEFALL_DESKTOP_MOBILE_SMOKE_PASS');
 } catch (error) {
   console.error(error);
   try {
