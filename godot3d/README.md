@@ -37,3 +37,8 @@ A successful CI build or hosting response is not a substitute for real-device te
 ## Development constraints
 
 The project is developed from mobile devices with a zero-cost budget. Prefer built-in Godot features and free assets/tools. Avoid paid dependencies and large asset packs.
+
+
+## Current milestone
+
+The first procedural island blockout is implemented in `scripts/world_generator.gd` and wired into `scenes/main.tscn`. CI import/export validation and real mobile-browser verification are tracked separately in `MILESTONE_01.md`.
