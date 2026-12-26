@@ -63,9 +63,23 @@ const browser = await chromium.launch({
 const errors = [];
 async function verifyGame(page, label) {
   page.on('pageerror', (error) => errors.push(label + ' pageerror: ' + error.message));
+  page.on('console', (message) => { if (message.type() === 'error' || message.type() === 'warning') errors.push(label + ' console.' + message.type() + ': ' + message.text()); });
   page.on('requestfailed', (request) => errors.push(label + ' requestfailed: ' + request.url() + ' — ' + request.failure()?.errorText));
   await page.goto('http://127.0.0.1:4173/', { waitUntil: 'domcontentloaded', timeout: 30000 });
-  await page.waitForFunction(() => !document.getElementById('status'), null, { timeout: 120000 });
+  try {
+    await page.waitForFunction(() => !document.getElementById('status'), null, { timeout: 30000 });
+  } catch (error) {
+    const diagnostic = await page.evaluate(() => ({
+      title: document.title,
+      status: document.getElementById('status')?.innerText || null,
+      statusHtml: document.getElementById('status')?.outerHTML?.slice(0, 1200) || null,
+      canvas: (() => { const c = document.querySelector('canvas'); return c ? { width: c.width, height: c.height } : null; })(),
+      userAgent: navigator.userAgent,
+      viewport: { width: innerWidth, height: innerHeight, dpr: devicePixelRatio },
+    }));
+    console.error('TIDEFALL_' + label.toUpperCase() + '_STARTUP_DIAGNOSTIC', JSON.stringify(diagnostic));
+    throw error;
+  }
   await page.waitForFunction(() => {
     const canvas = document.querySelector('canvas');
     return !!canvas && canvas.width > 0 && canvas.height > 0;
@@ -97,7 +111,7 @@ try {
 
   const mobile = await browser.newPage({
     viewport: { width: 390, height: 844 },
-    deviceScaleFactor: 2,
+    deviceScaleFactor: 1,
     isMobile: true,
     hasTouch: true,
   });
