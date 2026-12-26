@@ -33,7 +33,6 @@ func _build_ui() -> void:
 	_username = LineEdit.new()
 	_username.placeholder_text = "نام کاربری (۳ تا ۲۰ حرف انگلیسی)"
 	_username.max_length = 20
-	_username.autocorrection_enabled = false
 	column.add_child(_username)
 
 	_password = LineEdit.new()
