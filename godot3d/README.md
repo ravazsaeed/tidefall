@@ -4,38 +4,36 @@ Engine baseline: **Godot 4.8 stable**, GDScript, Compatibility renderer.
 
 This directory is intentionally separate from `prototype/`. Do not move, rename, or overwrite the existing 2D prototype.
 
-## Current implementation
+## Implemented foundation
 
-- Godot project configuration and a minimal 3D test scene.
-- CharacterBody3D placeholder with camera-relative movement.
-- Third-person camera using a SpringArm3D positioned behind the player, with horizontal orbit and vertical pitch limits.
-- Floating left-side touch joystick that appears at the touch point.
-- Right-side touch drag for camera rotation.
-- Right mouse drag for desktop camera testing and keyboard movement via the default UI directional actions.
+- Godot project configuration and a mobile-first Web export preset.
+- Third-person CharacterBody3D with camera-relative movement and a SpringArm camera.
+- Floating left-side touch joystick and right-side touch drag for camera rotation.
+- Keyboard and right-mouse controls for desktop testing.
+- Procedurally generated island blockout with a central clearing, sloping coastal shelf, beach, rolling hills, clustered trees, rocks, and a surrounding ocean plane.
+- Deterministic world seed so the test island is reproducible between builds.
+- GitHub Actions validation and Web export; preview files are published to the isolated `godot3d-web-dist` branch.
 
-The current scene still uses a flat test plane and capsule placeholder. It is an early control prototype, not a complete or visually representative game build.
+## Current limitations
 
-## Not implemented yet
+This is still a visual and control blockout, not the finished game world. The player is a capsule placeholder. Trees and rocks are visual instances without interaction or collision. Water is a static material plane, not a finished ocean simulation.
 
-- Finished island terrain, coastline, vegetation, water, or final character assets.
-- Jumping, swimming, animation, interaction, gathering, inventory, survival, crafting, building, or save/load.
-- Web export, automated build workflow, and mobile-device verification.
+Not implemented yet: character animation, jumping, swimming, interaction targeting, gathering, inventory, survival, crafting, building, or save/load.
 
-## Next increments
+## Next implementation increments
 
-1. Open and run the project in Godot 4.8; resolve any parser or scene errors.
-2. Test movement, joystick tracking, camera drag, simultaneous two-finger input, and viewport resizing on real mobile browsers.
-3. Replace the flat ground with a small island blockout.
-4. Add interaction and the first resource-gathering loop.
-5. Add minimal inventory, survival needs, shelter crafting/building, and local save/load.
+1. Verify the hosted Web build on Android Chrome and iOS Safari, including two-finger controls and viewport resizing.
+2. Add interaction targeting and the first gatherable resource.
+3. Add a minimal slot/weight inventory and local save/load.
+4. Add one survival need, one crafting recipe, and a basic shelter placement loop.
+5. Improve terrain, vegetation, water, character animation, and HUD after measuring mobile performance.
 
-## Web target
+## Web preview
 
-The first target is a single-threaded Web export using the Compatibility renderer. Actual Safari and Android Chrome behavior must be tested on devices; a successful automated build is not a substitute for device validation. The exported page may also need browser-level touch handling configuration to prevent page scrolling.
+The first target is a single-threaded Web export using the Compatibility renderer. The preview is served by a separate Cloudflare Worker and does not replace the existing 2D Cloudflare Pages deployment.
 
-## Development constraint
+A successful CI build or hosting response is not a substitute for real-device testing. Verify Safari and Android Chrome separately.
 
-The project is being developed from mobile devices with a zero-cost budget. Prefer built-in Godot features and free assets/tools. Do not add paid dependencies or large asset packs without prior approval.
+## Development constraints
 
-
-Web preview assets are published by GitHub Actions to the isolated `godot3d-web-dist` branch for the Cloudflare preview worker.
+The project is developed from mobile devices with a zero-cost budget. Prefer built-in Godot features and free assets/tools. Avoid paid dependencies and large asset packs.

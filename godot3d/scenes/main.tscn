@@ -1,7 +1,8 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://scripts/player_controller.gd" id="1_player"]
 [ext_resource type="Script" path="res://scripts/touch_controls.gd" id="2_touch"]
+[ext_resource type="Script" path="res://scripts/world_generator.gd" id="3_world"]
 
 [sub_resource type="Environment" id="Environment_world"]
 background_mode = 1
@@ -11,11 +12,15 @@ ambient_light_color = Color(0.78, 0.84, 0.9, 1)
 ambient_light_energy = 0.7
 tonemap_mode = 2
 
-[sub_resource type="PlaneMesh" id="PlaneMesh_ground"]
-size = Vector2(80, 80)
+[sub_resource type="PlaneMesh" id="PlaneMesh_water"]
+size = Vector2(112, 112)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_ground"]
-size = Vector3(80, 1, 80)
+[sub_resource type="StandardMaterial3D" id="Material_water"]
+albedo_color = Color(0.035, 0.31, 0.39, 0.78)
+metallic = 0.12
+roughness = 0.18
+transparency = 1
+cull_mode = 2
 
 [sub_resource type="CapsuleMesh" id="CapsuleMesh_player"]
 radius = 0.38
@@ -26,6 +31,7 @@ radius = 0.38
 height = 1.8
 
 [node name="TidefallWorld" type="Node3D"]
+script = ExtResource("3_world")
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("Environment_world")
@@ -35,17 +41,13 @@ rotation_degrees = Vector3(-48, 28, 0)
 light_energy = 1.15
 shadow_enabled = true
 
-[node name="Ground" type="StaticBody3D" parent="."]
-
-[node name="GroundMesh" type="MeshInstance3D" parent="Ground"]
-mesh = SubResource("PlaneMesh_ground")
-
-[node name="GroundCollision" type="CollisionShape3D" parent="Ground"]
-position = Vector3(0, -0.5, 0)
-shape = SubResource("BoxShape3D_ground")
+[node name="Ocean" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0, 0)
+mesh = SubResource("PlaneMesh_water")
+material_override = SubResource("Material_water")
 
 [node name="Player" type="CharacterBody3D" parent="."]
-position = Vector3(0, 0.95, 0)
+position = Vector3(0, 1.48, 0)
 script = ExtResource("1_player")
 
 [node name="PlayerMesh" type="MeshInstance3D" parent="Player"]
@@ -59,7 +61,7 @@ position = Vector3(0, 0.55, 0)
 
 [node name="SpringArm3D" type="SpringArm3D" parent="Player/CameraPivot"]
 rotation = Vector3(0, 3.141593, 0)
-spring_length = 4.5
+spring_length = 5.2
 margin = 0.2
 
 [node name="Camera3D" type="Camera3D" parent="Player/CameraPivot/SpringArm3D"]
