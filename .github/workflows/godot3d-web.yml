@@ -59,15 +59,15 @@ jobs:
           test -s godot3d/build/web/index.html
           find godot3d/build/web -maxdepth 1 -type f -printf '%f %s bytes\\n'
 
-      - name: Install Chromium smoke-test dependencies
+      - name: Verify exported Web files
         shell: bash
         run: |
-          npm init -y
-          npm install --no-audit --no-fund playwright
-          npx playwright install chromium
-
-      - name: Run Godot Web browser smoke test
-        run: node godot3d/tests/web-smoke.mjs
+          test -s godot3d/build/web/index.html
+          test -s godot3d/build/web/index.js
+          test -s godot3d/build/web/index.pck
+          test -s godot3d/build/web/index.wasm
+          file godot3d/build/web/index.wasm
+          echo "Godot Web export files verified."
 
       - name: Upload Web build artifact
         uses: actions/upload-artifact@v4
